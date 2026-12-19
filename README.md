@@ -72,18 +72,21 @@ Revisado en el código el 19/12/2026.
 | Datos de la obra: materiales, partidas, vínculo material-partida y carta Gantt | ✅ Existe | [`datos/`](datos/README.md) |
 | Cámara del iPhone: graba el recorrido y lo sube a la plataforma por la wifi, con código de acceso | ✅ Existe | `apps/plataforma/web/camara.html` · [`docs/camara_iphone.md`](docs/camara_iphone.md) |
 | Inventario por video: toma cuadros, los asigna a salas leyendo carteles, cuenta con un modelo de visión y compara contra un recorrido base | ✅ Existe | `apps/plataforma/faena/inventario_video.py` |
-| Visión en la nube con Amazon Bedrock (Nova Lite por defecto) o Claude, con tope de gasto mensual | ✅ Existe, se activa a mano | `FAENA_VISION_PROVEEDOR=bedrock` · `apps/vision/bedrock_real.py` |
+| Visión en la nube con Amazon Bedrock (Nova Lite) o Claude, con tope de gasto mensual | ✅ Existe. En la plataforma es el proveedor **por defecto** (tope US$ 20 al mes); en Vision se autoriza video por video | `apps/plataforma/faena/config.py` · `apps/vision/bedrock_real.py` |
 | Visión local sin costo: Grounding DINO, SAM, YOLO y CLIP, con Nova Pro como árbitro cuando DINO y CLIP no coinciden | ✅ Existe | `apps/vision/identificacion.py` |
 | Dataset Studio: catálogo de materiales, anotación y conteo humano ciego para medir los modelos | ✅ Existe | `apps/studio` |
 | Registro auditable encadenado por hash | ✅ Existe | `apps/plataforma/faena/eventos.py` |
 | **Agente del recorrido**: un LLM que planifica con herramientas de recorrido (hoy el recorrido es un flujo fijo, y el agente LLM existente solo tiene herramientas de abastecimiento) | ❌ Falta | — |
-| Comparar contra las partidas activas según la Gantt, en vez de contra el recorrido base | ❌ Falta | — |
-| Resultado por partida: esperado, detectado, contado y esperado según OC | ❌ Falta | — |
-| Reconocer específicamente los 41 materiales de la obra | ❌ Falta | ver sección 4 |
-| Last Planner: plan semanal sacado de la Gantt | ❌ Falta, pendiente de definir con Fernando | — |
+| Cruce con las partidas activas del día o de la semana según la Gantt: por material, si está, cuánto se contó y cuánto se compró por OC | ✅ Existe en Vision (flujo fijo, PR 7) | `apps/vision/corinto.py` |
+| Reconocer específicamente los 41 materiales de la obra | 🟡 Empezado: Bedrock recibe el catálogo y hasta 4 fotos de Studio, pero en la prueba del 19/12 inventó un material (ver abajo) | `apps/vision/bedrock_real.py` · sección 4 |
+| Last Planner: plan semanal sacado de la Gantt | 🟡 Solo el plan semanal, sin restricciones ni lookahead | `apps/vision/corinto.py` › `plan(..., semana=True)` |
 | Medir la precisión contra conteos humanos | ❌ Nunca se ha medido | [`docs/ESTADO.md`](docs/ESTADO.md) |
 
-En modo demo, que es como arranca por defecto, la visión de la plataforma **no mira el video**: devuelve respuestas de ejemplo y se rotula «MODO DEMO – sin IA».
+Con `FAENA_VISION_PROVEEDOR=mock`, la visión de la plataforma **no mira el video**: devuelve respuestas de ejemplo y se rotula «MODO DEMO – sin IA».
+
+**Prueba con Bedrock real (19/12/2026, Windows, perfil `faena`)**, con un video de obra de 4 segundos:
+- **Plataforma** (`/api/inventario/video`): funcionó de punta a punta. 1 llamada a Nova Lite con 5 fotos, US$ 0,00053. No contó nada, porque ese flujo agrupa por **carteles de sala** y el video no tenía ninguno.
+- **Vision** (`bedrock_real.py`, con el catálogo de Corinto del PR 7): Nova Lite respondió por US$ 0,00026, pero el análisis **se cayó**. La respuesta no traía el campo `grupo` que exige el formato, y además nombró pernos A325 que no aparecen en el video, copiados del catálogo. Hay que corregir el prompt y la validación antes de usarlo en el demo.
 
 ## 4. Conocimiento visual y entrenamiento (plan)
 
@@ -97,35 +100,55 @@ Plan propuesto, en este orden:
 
 ## 5. Modelos en AWS
 
-> **Pendiente.** Joaquín está evaluando qué modelo o modelos de Amazon Bedrock usar, y para qué parte: planificar, identificar y contar.
+> **Provisional.** Estos son los modelos que usa el código hoy. Joaquín está evaluando cuáles conviene usar; la tabla se actualiza cuando termine.
 
-| Rol | Modelo | Por qué | Costo aproximado |
+Todos en la cuenta AWS de FAENA, región `us-east-2`, perfil `faena`.
+
+| Rol | Modelo actual (provisional) | Dónde se usa | Precio Bedrock según el código (US$ por millón de tokens, entrada / salida) |
 |---|---|---|---|
-| Agente (planifica y explica) | _por definir_ | | |
-| Identificación de materiales | _por definir_ (hoy: Nova Lite por defecto) | | |
-| Conteo y árbitro | _por definir_ (hoy: Nova Pro en Vision) | | |
+| Agente (planifica y explica) | Ninguno todavía: el agente del recorrido no existe | — | — |
+| Identificación y conteo en video | Amazon Nova Lite (`amazon.nova-lite-v1:0`) | Plataforma (por defecto) y `apps/vision/bedrock_real.py` | 0,06 / 0,24 |
+| Árbitro y conteo por pila | Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) | `apps/vision/identificacion.py`, cuando DINO y CLIP no coinciden | 0,80 / 3,20 |
+
+Referencia de costo: el video de prueba de 4 segundos costó menos de US$ 0,001 con Nova Lite.
 
 ## 6. Cómo correrlo
 
-Requisitos: macOS o Linux, [uv](https://docs.astral.sh/uv/) y Python 3.11 y 3.12 (uv los instala).
+Requisitos: [uv](https://docs.astral.sh/uv/) y Python 3.11 y 3.12 (uv los instala). Para Bedrock, AWS CLI con el perfil `faena` (`aws login --profile faena`).
+
+**Todo junto (Vision, Plataforma y Studio), en macOS o Linux:**
 
 ```bash
 scripts/descargar_modelos.sh --desde /ruta/a/una/copia/de/Vision/modelo
 python3 iniciar.py            # o doble clic en "Iniciar FAENA.command"
 ```
 
-El lanzador abre http://127.0.0.1:8875/ y **siempre arranca en modo demo**: sin IA de pago y sin claves en el entorno. Todo escucha solo en `127.0.0.1`.
+El lanzador abre http://127.0.0.1:8875/. Deja la visión en Vision, donde Bedrock se autoriza video por video, y borra del entorno las claves AWS, Anthropic y Twilio. Todo escucha solo en `127.0.0.1`.
+
+**En Windows** (probado el 19/12/2026 en Windows 11):
+- `Iniciar-Windows.bat` llama al mismo lanzador, pero **no parte** si faltan los modelos de Vision (`apps/vision/modelo/`). Esos pesos no tienen descarga pública confirmada y hoy solo están en el Mac de Joaquín, así que hay que copiarlos de ahí. `descargar_modelos.sh` es un script bash: córrelo en Git Bash.
+- La **plataforma sola** sí funciona en Windows, con Bedrock real. En PowerShell:
+
+```powershell
+cd apps\plataforma
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.venv\Scripts\python.exe run.py
+```
+
+  Abre http://127.0.0.1:8000/inventario. Para usarla desde el iPhone, antes de `run.py` define `$env:FAENA_PLATAFORMA_LAN="1"` y `$env:FAENA_PORT="8874"`.
+- En Windows, el QR para el iPhone de **Vision** no aparece, porque Vision busca la IP de la wifi con un comando de macOS. El de la plataforma sí.
 
 **Recorrido con el iPhone**, en la misma wifi:
 
 ```bash
 cd apps/plataforma
-FAENA_PLATAFORMA_LAN=1 FAENA_PORT=8874 .venv/bin/python run.py --demo
+FAENA_PLATAFORMA_LAN=1 FAENA_PORT=8874 .venv/bin/python run.py --demo     # macOS o Linux
 ```
 
 Abre `http://127.0.0.1:8874/inventario` en el Mac y escanea el QR con el iPhone. Los pasos completos están en [`docs/camara_iphone.md`](docs/camara_iphone.md).
 
-**Visión real:** copia `.env.example` (en la raíz) como `apps/plataforma/.env` y define `FAENA_VISION_PROVEEDOR=bedrock` (credenciales AWS de la cadena normal de boto3) y `FAENA_IA_TOPE_MES_USD`. Nunca subas `.env` a git.
+**Bedrock por defecto:** la plataforma usa Amazon Bedrock (Nova Lite) sin configurar nada. Si no hay claves ni `AWS_PROFILE` en el entorno, usa el perfil `faena`, y se detiene al llegar a US$ 20 en el mes. Para cambiar eso, copia `.env.example` (en la raíz) como `apps/plataforma/.env` y ajusta `FAENA_IA_TOPE_MES_USD`. Para no gastar nada, pon `FAENA_VISION_PROVEEDOR=mock`. Nunca subas `.env` a git.
 
 **Carta Gantt** con otra fecha de inicio: `python scripts/generar_gantt.py --inicio AAAA-MM-DD`.
 
@@ -136,6 +159,8 @@ Abre `http://127.0.0.1:8874/inventario` en el Mac y escanea el QR con el iPhone.
 ## Repositorio
 
 ### Las tres aplicaciones
+
+El agente del recorrido se arma con las tres: **Vision** ve y cuenta los materiales, **Plataforma** recibe el video del iPhone y guarda el registro auditable, y **Dataset Studio** junta las fotos etiquetadas y los conteos humanos con que se mide, y después se mejora, la visión.
 
 | App | Carpeta | Puerto (lanzador) | Qué hace |
 |---|---|---|---|
@@ -162,7 +187,7 @@ Compras y órdenes de compra, cotizaciones, plata parada y arriendos, cámaras f
 
 ### Reglas del proyecto
 
-1. Sin gasto por defecto: toda llamada a un proveedor de pago se activa explícitamente y tiene tope.
+1. Gasto con tope: la plataforma usa Bedrock por defecto con un tope mensual (US$ 20 si no se define otro); Vision pide autorización por video.
 2. Una predicción de un modelo **nunca** vale como conteo humano ni valida un dato; tampoco mueve stock.
 3. No se suben a git fotos de obra, videos, bases de datos, pesos de modelos ni credenciales (ver `.gitignore`).
 4. Los servidores escuchan solo en este equipo (`127.0.0.1`), salvo que se active algo explícitamente.
