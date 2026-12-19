@@ -18,5 +18,5 @@ def cliente(tmp_path, monkeypatch):
     from app import main
     main.reiniciar_db()
     from fastapi.testclient import TestClient
-    yield TestClient(main.app)
+    yield TestClient(main.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:9100")   # como el propio Mac
     main.reiniciar_db()

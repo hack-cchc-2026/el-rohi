@@ -10,7 +10,9 @@
       Los videos se convierten en cuadros (1 por segundo, máx. 200) del mismo grupo de escena, para que nunca se repartan entre entrenamiento y prueba.
       Nada sale de este Mac.</p>
     <form id="f-subir" class="fila">
-      <input type="file" id="archivos" multiple accept="image/*,video/*">
+      <label class="btn" for="archivos" style="font-size:1.1em;padding:12px 18px;display:inline-block">📷 Elegir o tomar fotos / videos</label>
+      <input type="file" id="archivos" multiple accept="image/*,video/*" style="max-width:100%">
+      <span id="cuantos" class="muted"></span>
       <input id="empresa" placeholder="Empresa"> <input id="obra" placeholder="Obra"> <input id="zona" placeholder="Zona">
       <input id="categoria" placeholder="Categoría (p. ej. madera)"> <input id="grupo" placeholder="Grupo de escena (opcional)">
       <button class="btn">Importar</button>
@@ -60,6 +62,19 @@ function resumen(r) {
     (r.videos?.length ? ` · videos: ${r.videos.map((v) => `${esc(v.nombre)} → ${v.importadas.length} cuadros`).join(", ")}` : "") +
     (r.errores?.length ? `<br>Errores: ${r.errores.map(esc).join("<br>")}` : "");
 }
+// Subida con barra de progreso (útil desde el teléfono, donde los videos tardan).
+function subirConProgreso(url, fd) {
+  return new Promise((ok, mal) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", url);
+    x.upload.onprogress = (e) => { const b = $("#barra"); if (b && e.lengthComputable) b.value = 100 * e.loaded / e.total; };
+    x.onload = () => { let d; try { d = JSON.parse(x.responseText); } catch { d = x.responseText; }
+      x.status < 300 ? ok(d) : mal(new Error((d && d.detail) ? (typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail)) : `Error ${x.status}`)); };
+    x.onerror = () => mal(new Error("Se cortó la conexión"));
+    x.send(fd);
+  });
+}
+$("#archivos").addEventListener("change", () => { const n = $("#archivos").files.length; $("#cuantos").textContent = n ? `${n} archivo(s) listo(s)` : ""; });
 $("#f-subir").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const u = pedirUsuario(); if (!u) return;
@@ -69,8 +84,8 @@ $("#f-subir").addEventListener("submit", async (ev) => {
   fd.append("usuario", u);
   for (const [k, id] of [["empresa", "empresa"], ["obra", "obra"], ["zona", "zona"], ["categoria", "categoria"], ["grupo_escena", "grupo"]])
     if ($(`#${id}`).value) fd.append(k, $(`#${id}`).value);
-  $("#estado-import").innerHTML = '<div class="aviso">Importando…</div>';
-  try { const r = await api("/api/v1/images/import", { method: "POST", body: fd }); $("#estado-import").innerHTML = `<div class="aviso ok">${resumen(r)}</div>`; }
+  $("#estado-import").innerHTML = '<div class="aviso">Subiendo… <progress id="barra" max="100" value="0" style="width:100%"></progress></div>';
+  try { const r = await subirConProgreso("/api/v1/images/import", fd); $("#estado-import").innerHTML = `<div class="aviso ok">${resumen(r)}</div>`; }
   catch (e) { $("#estado-import").innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
   cargar();
 });

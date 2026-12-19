@@ -15,6 +15,8 @@ config.asegurar_carpetas()
 
 app = FastAPI(title="FAENA Dataset Studio", version=config.VERSION,
               description="Laboratorio local de datos y evaluación de precisión de FAENA AI.")
+from .acceso import Acceso  # noqa: E402
+app.add_middleware(Acceso)   # lo que no viene de este Mac (p. ej. por un túnel) necesita FDS_CODIGO_ACCESO
 
 
 @app.get("/health")
