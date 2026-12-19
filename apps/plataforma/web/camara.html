@@ -146,6 +146,7 @@ function subir(archivo) {
   xhr.onload = () => {
     bloquear(false);
     const r = xhr.response || {};
+    if(r.en_vision){alert("Video recibido. Abre FAENA Vision en el Mac, actualiza la lista y autoriza el análisis en AWS.");return}
     if (xhr.status === 401) return aviso("Falta el código de acceso. Vuelve a escanear el QR que aparece en el Mac.", "error");
     if (xhr.status >= 400 || r.error) return aviso(esc(r.error || `Error ${xhr.status} al analizar el video.`), "error");
     aviso("");

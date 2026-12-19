@@ -1,6 +1,6 @@
 """Lanzador único de FAENA: Plataforma (8874), Vision (8875, portada) y Dataset Studio (8876) + puente Vision→Studio.
 
-Arranca siempre en modo demo y sin proveedores de pago: borra del entorno las claves de AWS, Anthropic y Twilio.
+Recorridos reales con aprobación por video en Vision: borra del entorno las claves de AWS, Anthropic y Twilio.
 Cada app usa su propio entorno virtual (apps/<app>/.venv, creado con uv la primera vez). Para reutilizar un entorno
 que ya existe, indica su intérprete con FAENA_PY_VISION, FAENA_PY_STUDIO o FAENA_PY_PLATAFORMA.
 Uso: python iniciar.py            (abre el navegador y queda corriendo; Ctrl+C detiene todo)
@@ -11,7 +11,7 @@ from pathlib import Path
 
 base = Path(__file__).resolve().parent
 apps = base / 'apps'
-env = dict(os.environ, FAENA_MODO='demo', FAENA_VISION_PROVEEDOR='mock', FAENA_ENTORNO='demo', FAENA_HOST='127.0.0.1',
+env = dict(os.environ, FAENA_MODO='demo', FAENA_VISION_PROVEEDOR='vision_local', FAENA_ENTORNO='operacion', FAENA_HOST='127.0.0.1',
            FAENA_PORT='8874', FDS_PORT='8876', FAENA_MONITOR_SEG='0', YOLO_OFFLINE='true', YOLO_AUTOINSTALL='false',
            PYTHONDONTWRITEBYTECODE='1')
 for k in list(env):
@@ -54,9 +54,10 @@ def main():
             except OSError:
                 raise SystemExit(f'El puerto {port} está ocupado: cierra la otra instancia de FAENA.')
     py = {name: python(name) for name in ('vision', 'studio', 'plataforma')}
+    env['VISION_PY']=str(py['plataforma'])
     hijos = []
     try:
-        for name, cmd in [('plataforma', ['run.py', '--demo']), ('studio', ['run.py']), ('vision', ['app.py']),
+        for name, cmd in [('plataforma', ['run.py']), ('studio', ['run.py']), ('vision', ['app.py']),
                           ('studio', ['puente.py', '--continuo'])]:
             hijos.append(subprocess.Popen([str(py[name]), *cmd], cwd=apps / name, env=env))
         for port in PUERTOS:

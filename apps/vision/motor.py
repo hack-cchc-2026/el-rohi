@@ -75,8 +75,8 @@ def extract(src,d,video=True,progress=print):
 
 def sources():
     seen={}
-    for p in sorted(Path(os.environ.get('FAENA_INVENTARIOS_DIR','../plataforma/datos/inventarios')).glob('INV-*/video.mp4')):
-        if p.is_symlink() or p.parent.is_symlink():continue
+    for p in sorted(Path(os.environ.get('FAENA_INVENTARIOS_DIR','../plataforma/datos/inventarios')).glob('INV-*/video.*')):
+        if p.suffix.lower() not in (".mov",".mp4",".m4v",".avi",".mkv",".webm") or p.is_symlink() or p.parent.is_symlink():continue
         k=digest(p)
         seen.setdefault(k,[]).append(p)
     return seen

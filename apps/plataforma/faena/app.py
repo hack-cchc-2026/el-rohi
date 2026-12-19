@@ -219,6 +219,8 @@ async def demo_reset(_):
 
 
 async def demo_recorrido(_):
+    if config.VISION_PROVEEDOR == 'vision_local':
+        return ok({"error":"Carga una grabación real desde Vision. No se simularon resultados."},409)
     """Escenario F sin grabar: analiza un video sintético de ejemplo con los carteles QR de la demo."""
     if (r := _solo_demo()):
         return r
@@ -327,6 +329,7 @@ async def tabla(req: Request):
 
 
 async def subir_recorrido(req: Request):
+    if config.VISION_PROVEEDOR=='vision_local':return await inventario_subir(req)
     form = await req.form()
     archivo = form.get("video")
     if archivo is None:
@@ -360,6 +363,8 @@ async def inventario_subir(req: Request):
     carpeta.mkdir(parents=True, exist_ok=True)
     ext = (archivo.filename or "video.mp4").rsplit(".", 1)[-1].lower()
     ruta = carpeta / f"video.{ext if ext in ('mp4', 'mov', 'avi', 'mkv', 'm4v', 'webm') else 'mp4'}"
+    final=ruta
+    if config.VISION_PROVEEDOR=='vision_local':ruta=carpeta/'subiendo.part'
     with ruta.open("wb") as destino:      # se copia por partes: un video largo no se carga entero en memoria
         escrito = 0
         while bloque := await archivo.read(8 * 1024 * 1024):
@@ -370,6 +375,9 @@ async def inventario_subir(req: Request):
     if escrito > 2 * 1024 ** 3:
         shutil.rmtree(carpeta, ignore_errors=True)
         return ok({"error": "El video pesa más de 2 GB. Grábalo en menor resolución (1080p basta)."}, 413)
+    if config.VISION_PROVEEDOR=='vision_local':
+        ruta.replace(final)
+        return ok(dict(en_vision=True,id=iid))
     try:
         motor = _motor() if config.vision_real() else INV.MotorDemo(iid)
         inv = await run_in_threadpool(INV.analizar, db, motor, ruta, str(form.get("nombre") or "").strip()[:60], iid)
@@ -433,6 +441,8 @@ async def inventario_eliminar_todos(req: Request):
 
 
 async def inventario_reanalizar(req: Request):
+    if config.VISION_PROVEEDOR == 'vision_local':
+        return ok({"error":"Carga una grabación real desde Vision. No se simularon resultados."},409)
     if not config.vision_real():
         return ok({"error": "Reanalizar necesita visión real (FAENA_VISION_PROVEEDOR=bedrock en .env)."}, 400)
     iid = req.path_params["iid"]
@@ -478,6 +488,8 @@ async def inventario_restaurar(req: Request):
 
 
 async def vivo_iniciar(_):
+    if config.VISION_PROVEEDOR == 'vision_local':
+        return ok({"error":"Carga una grabación real desde Vision. No se simularon resultados."},409)
     s = SesionVivo(db)
     SESIONES_VIVO[s.id] = s
     return ok(s.estado())

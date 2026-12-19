@@ -7,18 +7,39 @@ from clasificador import catalog
 from http.server import ThreadingHTTPServer
 
 def start(base,addr,lock):
+    os.environ.setdefault('VISION_PY',str((Path('../plataforma/.venv')/('Scripts/python.exe' if os.name=='nt' else 'bin/python')).absolute()))
     token=secrets.token_urlsafe(24)
     mobile=set()
     link=''
     db='.vision/anotaciones.db'
     with sqlite3.connect(db) as c:
         c.execute('create table if not exists ejemplos(id text,frame int,track int,clase text,unidades int,caja text,primary key(id,frame,track))')
+    active=set()
+    def source(k):
+        path=ROOT/k/'original.mp4'
+        for ext in ['.mp4','.mov','.m4v']:
+            if path.with_suffix(ext).exists():return path.with_suffix(ext)
+        return next(iter(sources().get(k,[])),None)
+    def run(k,path):
+        folder=ROOT/k
+        try:
+            proc=subprocess.run([os.environ['VISION_PY'],'bedrock_real.py',str(path),k,'--autorizar-'+k],capture_output=True)
+            if proc.returncode:
+                (folder/'aws.error').write_text('Error de Bedrock o video inválido. Comprueba el perfil faena y la duración. No hay conteo confirmado.')
+        except Exception:
+            (folder/'aws.error').write_text('No se pudo iniciar el cliente AWS.')
+        finally:active.discard(k)
     def data(k):
         j=json.loads((ROOT/k/'result.json').read_text())
         with sqlite3.connect(db) as c:
             for i,tr,name,n in c.execute('select frame,track,clase,unidades from ejemplos where id=?',(k,)):
                 for t in j['frames'][i]['items']:
                     if t['track']==tr:t.update(manual=name,n=n)
+        if j['video']:
+            d=ROOT/k
+            if (d/'aws.json').is_file():j['aws']=json.loads((d/'aws.json').read_text())
+            elif k in active:j['procesando']=True
+            elif (d/'aws.error').exists():j['fallo']=(d/'aws.error').read_text()
         return j
     class Web(base):
         def valid(self):
@@ -62,12 +83,24 @@ def start(base,addr,lock):
                         src=Path(f.name);k=digest(src)
                         with lock:
                             if not (ROOT/k/'result.json').exists():process(src,video,title)
+                            if video and not (ROOT/k/'original.mp4').exists():
+                                import shutil
+                                shutil.copyfile(src,ROOT/k/('original'+ext))
                         if not local:mobile.add(k)
                     return reply(dict(id=k))
                 k=self.headers.get('X-Id','')
                 if not re.fullmatch('[0-9a-f]{64}',k) or (not local and k not in mobile):return self.send_error(403)
                 i=int(self.headers.get('X-Frame',0))
                 if self.path=='/v2/frame':return self.send((ROOT/k/f'{i}.jpg').read_bytes(),'image/jpeg')
+                if self.path=='/v2/aws':
+                    if not local or self.headers.get('X-Name')!='autorizar-'+k or 'VISION_PY' not in os.environ:return self.send_error(403)
+                    with lock:
+                        if k not in active and not (ROOT/k/'aws.json').exists():
+                            src=source(k)
+                            if not src:return self.send_error(404)
+                            active.add(k)
+                            threading.Thread(target=run,args=(k,src),daemon=True).start()
+                    return reply(data(k))
                 if self.path=='/v2/job':return reply(data(k))
                 if self.path=='/v2/edit' and 0<n<1024 and i>=0:
                     obj=json.loads(self.rfile.read(n))
@@ -84,7 +117,6 @@ def start(base,addr,lock):
                 self.send_error(422)
     server=ThreadingHTTPServer(addr,Web)
     try:
-        # Acceso desde el celular por la wifi: HTTP sin cifrar, con token. Apagado salvo FAENA_VISION_LAN=1.
         if os.environ.get('FAENA_VISION_LAN')!='1':raise OSError('LAN desactivada')
         ip=subprocess.check_output(['ipconfig','getifaddr','en0'],text=True).strip()
         if ipaddress.ip_address(ip).is_private:
@@ -97,14 +129,14 @@ def start(base,addr,lock):
         known={}
         folder=Path(os.environ.get('FAENA_INVENTARIOS_DIR','../plataforma/datos/inventarios'))
         while True:
-            current={p:(p.stat().st_size,p.stat().st_mtime_ns) for p in folder.glob('INV-*/video.mp4') if p.is_file()}
+            current={p:(p.stat().st_size,p.stat().st_mtime_ns) for p in folder.glob('INV-*/video.*') if p.is_file()}
             if current!=known:
                 try:
                     from motor import write
                     for k,paths in sources().items():
                         with lock:
                             dst=ROOT/k/'result.json'
-                            prior=previous(paths)
+                            prior=[]
                             if not dst.exists():process(paths[0],True,'Recorrido · '+paths[0].parent.name,prior)
                             elif prior:
                                 j=json.loads(dst.read_text())
