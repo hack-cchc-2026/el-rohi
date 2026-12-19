@@ -40,6 +40,9 @@ VOCAB = [
      ["a stack of plywood sheets", "oriented strand boards"], .33),
     ("Alzaprima", "AND-ALZ", ["steel shoring props"], ["steel shoring props", "adjustable metal props"], .35),
     ("Andamio", "AND-MAR", ["scaffolding"], ["scaffolding frames"], .35),
+    ("Bidón", "", ["plastic jerrycan", "plastic canister"],
+     ["a blue plastic jerrycan", "plastic canisters with handles", "jugs of liquid"], .30),
+    ("Balde", "", ["plastic bucket"], ["a plastic bucket", "a paint pail"], .33),
     ("Carretilla", "", ["wheelbarrow"], ["a wheelbarrow"], .35),
     ("Betonera", "", ["concrete mixer"], ["a concrete mixer"], .35),
 ]
@@ -97,7 +100,8 @@ Si no lo distingues con claridad, o no es ninguno de la lista, responde "no_se".
 Pistas: fierro = barras de acero estriadas (oscuras u oxidadas, amarradas en paquete); tubería = tubos huecos lisos
 (se ve el agujero en la punta); ladrillos = piezas rojas o anaranjadas de arcilla; bloques = piezas grises de hormigón;
 tablas = piezas de madera aserrada largas y angostas, apiladas (se ven muchos cantos); plancha OSB / terciado = láminas
-anchas y delgadas de madera prensada o chapas, del tamaño de un tablero; malla = rejilla de alambres soldados.
+anchas y delgadas de madera prensada o chapas, del tamaño de un tablero; malla = rejilla de alambres soldados;
+bidón = envase plástico con asa y tapa para líquidos; sacos = bolsas de papel o plástico rellenas de polvo.
 Responde SOLO JSON: {{"material": "...", "confianza": "alta|media|baja"}}"""
 
 PROMPT_UNIDADES = """Esta foto es un recorte de una obra donde hay {material}. Estima cuántas UNIDADES de {material} se ven
