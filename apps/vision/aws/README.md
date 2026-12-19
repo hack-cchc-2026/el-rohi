@@ -2,7 +2,7 @@
 
 La referencia para este despliegue es el HTML de Vision en main con PR 7.
 El paquete incluye sin modificaciones plataforma.html, corinto.py y los cuatro CSV.
-No sustituye la aplicación de compras, el agente del PR 11 ni Dataset Studio.
+Se reutilizan plan, validar_observacion, consolidar e informe de obra_corinto.py del PR 11. El orquestador es Step Functions con los tres modelos regionales solicitados. No se despliega el planificador Nova Pro ni Dataset Studio.
 
 ## Operación
 

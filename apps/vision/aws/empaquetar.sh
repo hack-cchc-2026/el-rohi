@@ -4,6 +4,8 @@ cd "$(dirname "$0")"
 dir=$(mktemp -d)
 python3 -m pip install --only-binary=:all: --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --python-version 3.12 --target "$dir" --no-compile Pillow==11.3.0 pillow-heif==1.1.1 imageio-ffmpeg==0.6.0
 mkdir -p "$dir/apps/vision" "$dir/datos"
+mkdir -p "$dir/apps/plataforma/faena"
+cp ../../plataforma/faena/obra_corinto.py "$dir/apps/plataforma/faena/"
 cp ../corinto.py "$dir/apps/vision/"
 cp ../../../datos/{materiales,partidas,material_partida,gantt}.csv "$dir/datos/"
 cp ../plataforma.html *.py *.js "$dir/"

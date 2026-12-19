@@ -130,7 +130,8 @@ def handler(event, context):
         return reply(job)
     if path=='/v2/plan':
         q = json.loads(raw)
-        return reply(corinto.plan(job,q['fecha'],q.get('semana',False)))
+        from partidas import informe
+        return reply(informe(job,q['fecha'],q.get('semana',False)))
     if path=='/v2/piezas':
         track = json.loads(raw)['track']
         for t in job['frames'][i]['items']:
