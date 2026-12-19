@@ -1,0 +1,134 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  CodeKey: {Type: String}
+  Digest: {Type: String, NoEcho: true}
+  Bucket: {Type: String, Default: faena-ai-dev-media-jga-2026}
+Resources:
+  Quota:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: Demo
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject,s3:PutObject]
+                Resource: !Sub arn:aws:s3:::${Bucket}/demo-aws/data/*
+              - Effect: Allow
+                Action: [dynamodb:UpdateItem,dynamodb:GetItem,dynamodb:Scan,dynamodb:PutItem]
+                Resource: !GetAtt Quota.Arn
+              - Effect: Allow
+                Action: states:StartExecution
+                Resource: !Sub arn:aws:states:${AWS::Region}:${AWS::AccountId}:stateMachine:faena-vision-demo
+              - Effect: Allow
+                Action: [logs:CreateLogStream,logs:PutLogEvents]
+                Resource: !GetAtt Log.Arn
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-lite-v1:0
+                  - arn:aws:bedrock:us-east-2::foundation-model/qwen.qwen3-vl-235b-a22b
+                  - arn:aws:bedrock:us-east-2::foundation-model/google.gemma-3-27b-it
+  Log:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: /aws/lambda/faena-vision-demo, RetentionInDays: 7}
+  App:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: faena-vision-demo
+      Role: !GetAtt Role.Arn
+      Runtime: python3.12
+      MemorySize: 2560
+      EphemeralStorage: {Size: 2048}
+      Timeout: 840
+      Handler: servicio.handler
+      Code: {S3Bucket: !Ref Bucket, S3Key: !Ref CodeKey}
+      Environment:
+        Variables:
+          BUCKET: !Ref Bucket
+          TABLE: !Ref Quota
+          DIGEST: !Ref Digest
+          FLOW: !Sub arn:aws:states:${AWS::Region}:${AWS::AccountId}:stateMachine:faena-vision-demo
+  Runner:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: Run
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt App.Arn
+  Flow:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: faena-vision-demo
+      RoleArn: !GetAtt Runner.Arn
+      Definition:
+        StartAt: Analizar
+        States:
+          Analizar:
+            Type: Task
+            Resource: !GetAtt App.Arn
+            End: true
+            Catch:
+              - ErrorEquals: [States.ALL]
+                ResultPath: $.error
+                Next: MarcarError
+          MarcarError:
+            Type: Task
+            Resource: !GetAtt App.Arn
+            Next: Fallo
+          Fallo: {Type: Fail}
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties: {Name: faena-vision-demo, ProtocolType: HTTP}
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt App.Arn
+      PayloadFormatVersion: '2.0'
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: '$default'
+      Target: !Join ['/', [integrations, !Ref Integration]]
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 30, ThrottlingRateLimit: 12}
+  Allow:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref App
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+Outputs:
+  URL: {Value: !GetAtt Api.ApiEndpoint}
