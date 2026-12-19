@@ -86,3 +86,23 @@ Los 41 materiales de `materiales.csv` quedan vinculados a una partida. 38 salen 
 - Base estabilizada (M-014): se sacó la OC 3056 (292 m3, sin VG). Quedan 265 m3 de las OC 2533 y 2878 (partida 2,1,3).
 
 Los códigos `M-` no se renumeraron, así que hay saltos.
+
+---
+
+# Carta Gantt PROPUESTA (`gantt.csv`, `gantt.xlsx`, `gantt_project.xml`)
+
+**No es la Gantt real de la obra.** Fernando pidió que Claude la armara porque no había una. La secuencia y las duraciones son una propuesta para que él las revise; ningún documento de la obra las respalda. Todas las filas dicen `estado = propuesta`.
+
+- Sale de `partidas.csv`: una tarea por cada partida con cantidad mayor que 0. Quedan fuera los gastos generales (capítulo 7) y las partidas sin cantidad (2,3,1, 2,4,4, 2,8,2, 3,1,2, todo el capítulo 4 y 5.6).
+- Plazo del presupuesto: 6 meses. Con el inicio provisional del **lunes 04/01/2027** (Fernando aún no da la fecha real), termina el 01/07/2027.
+- Fechas en días hábiles de Chile: lunes a viernes, sin los feriados de enero a julio de 2027.
+- Todas las dependencias son fin a inicio. La secuencia es la de un galpón: preliminares, excavación y fundaciones, vigas de fundación, instalaciones bajo radier, rellenos, radier, estructura metálica, cubierta y hojalatería, revestimiento, terminaciones, instalaciones y entrega. La albañilería parte en paralelo con la estructura.
+- 1.3 ASEO Y ORDEN dura 85 días hábiles (4 meses, como dice el presupuesto) desde el inicio.
+
+Para cambiar la fecha o las duraciones, edita `SECUENCIA` o pasa la fecha en `scripts/generar_gantt.py` y vuelve a generar los archivos:
+
+```
+python scripts/generar_gantt.py --inicio 2027-03-01
+```
+
+`gantt_project.xml` se abre en MS Project con Archivo > Abrir, eligiendo el tipo XML. Trae el calendario Chile con los feriados, los capítulos como tareas resumen y las predecesoras, así que Project recalcula si se mueve una duración. No se ha probado en Project.
