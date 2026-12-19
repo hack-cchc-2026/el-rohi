@@ -87,7 +87,7 @@ def decidir(dino, dino_puntaje, clip, arbitro):
 
 
 # ------------------------------------------------------------------------------------- Bedrock (Nova Pro)
-MODELO = os.environ.get("FAENA_VISION_BEDROCK_MODEL", "us.amazon.nova-pro-v1:0")
+MODELO = os.environ.get("FAENA_VISION_BEDROCK_MODEL", "amazon.nova-pro-v1:0")
 REGION = os.environ.get("FAENA_BEDROCK_REGION", "us-east-2")
 PRECIO = {"us.amazon.nova-pro-v1:0": (0.80, 3.20), "amazon.nova-pro-v1:0": (0.80, 3.20),
           "us.amazon.nova-lite-v1:0": (0.06, 0.24), "amazon.nova-lite-v1:0": (0.06, 0.24)}   # US$/MTok, referencial
@@ -230,5 +230,5 @@ def estimar_unidades(im, caja, material, ref=""):
 
 
 def bedrock_disponible():
-    return os.environ.get("FAENA_VISION_ARBITRO", "1") == "1" and bool(os.environ.get("AWS_PROFILE") or
+    return os.environ.get("FAENA_VISION_ARBITRO", "0") == "1" and bool(os.environ.get("AWS_PROFILE") or
                                                                      os.environ.get("AWS_ACCESS_KEY_ID"))

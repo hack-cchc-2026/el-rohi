@@ -131,7 +131,7 @@ async function cargarLista() {
   $("#vision").textContent = r.vision;
   const g = r.gasto_ia || {};
   $("#gasto").textContent = `IA este mes: US$${(g.usd || 0).toFixed(4)} (~$${Math.round(g.clp || 0).toLocaleString("es-CL")})`;
-  if (!r.vision_real) {
+  if (!r.vision_real && !r.vision.startsWith("Vision ·")) {
     $("#estado").innerHTML = `<div class="aviso">Visión en modo demo: los conteos son de ejemplo, sin IA ni costo. Para contar de verdad activa Bedrock en .env (FAENA_VISION_PROVEEDOR=bedrock) y reinicia FAENA.</div>`;
   }
   $("#lista").innerHTML = r.inventarios.length ? r.inventarios.map((i) => `
@@ -320,6 +320,7 @@ $("#form").addEventListener("submit", async (ev) => {
   $("#estado").innerHTML = '<div class="aviso">Analizando: leo los carteles y cuento los objetos de cada sala con IA. Tarda entre 20 segundos y unos minutos según el largo del video…</div>';
   try {
     const r = await (await fetch("/api/inventario/video", { method: "POST", body: fd })).json();
+    if(r.en_vision){alert("Video recibido. Abre FAENA Vision en el Mac, actualiza la lista y autoriza el análisis en AWS.");return}
     if (r.error) { $("#estado").innerHTML = `<div class="aviso error">${esc(r.error)}</div>`; return; }
     $("#estado").innerHTML = ""; $("#nombre").value = ""; $("#es-base").checked = false;
     mostrar(r); cargarLista();

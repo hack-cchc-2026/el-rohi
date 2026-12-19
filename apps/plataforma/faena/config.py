@@ -103,6 +103,7 @@ def vision_modelo() -> str:
 
 
 def etiqueta_vision() -> str:
+    if VISION_PROVEEDOR=='vision_local':return 'Vision · Bedrock por autorización'
     if not vision_real():
         return "Visión: modo demo (respuestas de ejemplo)"
     if VISION_PROVEEDOR == "bedrock":

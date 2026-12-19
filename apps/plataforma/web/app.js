@@ -333,6 +333,7 @@ async function init() {
     $("#resultado-recorrido").innerHTML = `<div class="res-rec">Analizando el recorrido… (puede tardar un poco)</div>`;
     const fd = new FormData(); fd.append("video", f); fd.append("zona", $("#zona-video").value);
     const r = await (await fetch("/api/recorrido", { method: "POST", body: fd })).json();
+    if(r.en_vision){alert("Video recibido. Abre FAENA Vision en el Mac, actualiza la lista y autoriza el análisis en AWS.");return}
     mostrarRecorrido(r); refrescar();
   });
   refrescar();
