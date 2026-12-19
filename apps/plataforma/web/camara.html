@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FAENA Cámara">
+<meta name="theme-color" content="#12263a">
+<title>FAENA · Cámara del recorrido</title>
+<style>
+  :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
+    --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; --violeta: #6b4fbb; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--gris); color: var(--texto);
+    padding-bottom: env(safe-area-inset-bottom); }
+  header { background: var(--azul); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; display: flex; gap: 12px; align-items: center; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 21px; flex: none; }
+  header h1 { font-size: 18px; margin: 0; } header h1 span { color: var(--naranja); }
+  header .sub { font-size: 13px; opacity: .8; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; }
+  h2 { font-size: 17px; margin: 0 0 10px; } h3 { font-size: 15px; margin: 16px 0 8px; }
+  .grande { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 76px; border: 0; border-radius: 16px;
+    font-size: 21px; font-weight: 800; cursor: pointer; text-align: center; padding: 14px; }
+  .grabar { background: var(--naranja); color: #fff; box-shadow: 0 4px 14px rgba(242,107,29,.35); }
+  .galeria { background: var(--gris-2); color: var(--texto); min-height: 60px; font-size: 17px; margin-top: 10px; }
+  .grande.bloqueado { opacity: .45; pointer-events: none; }
+  label.campo { display: block; font-size: 13px; color: var(--suave); margin: 14px 0 4px; }
+  input[type=text] { width: 100%; border: 1px solid var(--gris-2); border-radius: 12px; padding: 13px 12px; font-size: 17px; }
+  .check { display: flex; gap: 10px; align-items: center; font-size: 15px; margin-top: 12px; }
+  .check input { width: 22px; height: 22px; }
+  .consejos { margin: 0; padding-left: 18px; font-size: 14px; color: var(--suave); line-height: 1.45; }
+  .barra { height: 16px; background: var(--gris-2); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+  .barra div { height: 100%; width: 0; background: var(--naranja); transition: width .2s; }
+  .barra.analizando div { width: 100% !important; background: repeating-linear-gradient(45deg, var(--naranja) 0 14px, #ff9a5c 14px 28px);
+    background-size: 40px 40px; animation: mover 1s linear infinite; }
+  @keyframes mover { to { background-position: 40px 0; } }
+  .aviso { padding: 12px; border-radius: 12px; background: #fff4e5; color: #8a5a00; font-size: 15px; margin-top: 10px; line-height: 1.4; }
+  .error { background: #fdecec; color: #a12b2b; } .ok { background: #e3f6ea; color: #17663a; }
+  .muted { color: var(--suave); font-size: 13px; }
+  .chip { display: inline-block; background: var(--gris-2); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .chip.demo { background: #fff4e5; color: #8a5a00; }
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .kpi { background: var(--gris); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: var(--suave); }
+  .kpi b { display: block; font-size: 20px; color: var(--texto); }
+  .sala { border: 1px solid var(--gris-2); border-radius: 12px; overflow: hidden; margin-top: 10px; }
+  .sala-cab { background: var(--azul); color: #fff; padding: 9px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .tira { display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: #0e1d2c; }
+  .tira img { height: 64px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
+  th { background: var(--gris); font-size: 12px; color: var(--suave); }
+  td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cambio { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .c-ya_no_esta { background: var(--rojo); } .c-disminuyo { background: var(--ambar); } .c-se_movio { background: var(--violeta); }
+  .c-nuevo { background: var(--verde); } .c-aumento { background: #2f7fd1; } .c-sin_cambio { background: #9aa7b4; }
+  .base { background: var(--naranja); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; vertical-align: middle; }
+  .acciones { display: grid; gap: 10px; margin-top: 14px; }
+  .btn { display: block; text-align: center; border: 0; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 700; cursor: pointer;
+    text-decoration: none; background: var(--gris-2); color: var(--texto); }
+  .btn.prim { background: var(--naranja); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">F</div>
+  <div><h1>FAENA <span>AI</span> · Cámara</h1><div class="sub">Recorrido diario de la obra</div></div>
+</header>
+
+<main>
+  <section class="card" id="captura">
+    <label class="grande grabar" id="btn-grabar">🎥 Grabar recorrido
+      <input type="file" id="video-camara" accept="video/*" capture="environment" hidden>
+    </label>
+    <label class="grande galeria" id="btn-galeria">🖼 Elegir video de la galería
+      <input type="file" id="video-galeria" accept="video/*" hidden>
+    </label>
+
+    <label class="campo" for="nombre">Nombre del recorrido</label>
+    <input type="text" id="nombre" maxlength="60" autocomplete="off">
+    <label class="check"><input type="checkbox" id="es-base"> Usar como nueva base (la "foto" de cómo está todo)</label>
+    <div id="estado"></div>
+  </section>
+
+  <section class="card" id="resultado" hidden></section>
+
+  <section class="card">
+    <h2>Cómo grabar</h2>
+    <ol class="consejos">
+      <li>Al entrar a cada sala, apunta unos segundos al <b>cartel</b> (Sala de trabajo, Sala de descanso, Baño).</li>
+      <li>Recorre la sala con calma, sin tapar el lente. No hay límite de tiempo.</li>
+      <li>Basta con 1080p (Ajustes › Cámara › Grabar video): sube más rápido.</li>
+      <li>No bloquees el teléfono mientras sube el video.</li>
+    </ol>
+    <p class="muted" id="info-vision"></p>
+    <a class="btn" href="/inventario">Ver todos los recorridos →</a>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NOMBRES = { ya_no_esta: "Ya no está", disminuyo: "Disminuyó", se_movio: "Se movió", nuevo: "Nuevo", aumento: "Aumentó", sin_cambio: "Sin cambio" };
+const dos = (n) => String(n).padStart(2, "0");
+let ocupado = false;
+
+function nombrePorDefecto() {
+  const d = new Date();
+  return `Recorrido ${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+}
+
+function aviso(html, clase = "") { $("#estado").innerHTML = html ? `<div class="aviso ${clase}">${html}</div>` : ""; }
+
+function bloquear(si) {
+  ocupado = si;
+  document.querySelectorAll(".grande").forEach((b) => b.classList.toggle("bloqueado", si));
+}
+
+function mb(bytes) { return (bytes / 1024 / 1024).toLocaleString("es-CL", { maximumFractionDigits: 1 }) + " MB"; }
+
+function subir(archivo) {
+  if (!archivo || ocupado) return;
+  bloquear(true);
+  $("#resultado").hidden = true;
+  const nombre = ($("#nombre").value || "").trim() || nombrePorDefecto();
+  const fd = new FormData();
+  fd.append("video", archivo, archivo.name || "recorrido.mov");
+  fd.append("nombre", nombre);
+  if ($("#es-base").checked) fd.append("base", "1");
+  $("#estado").innerHTML = `<div class="aviso"><b id="etapa">Subiendo ${esc(nombre)}…</b>
+    <div class="barra" id="barra"><div></div></div><span class="muted" id="detalle">0 de ${mb(archivo.size)}</span></div>`;
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/inventario/video");
+  xhr.responseType = "json";
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    const pct = Math.round((e.loaded / e.total) * 100);
+    $("#barra div").style.width = pct + "%";
+    $("#detalle").textContent = `${pct}% · ${mb(e.loaded)} de ${mb(e.total)}`;
+  };
+  xhr.upload.onload = () => {
+    $("#etapa").textContent = "Video recibido. Analizando las salas…";
+    $("#barra").classList.add("analizando");
+    $("#detalle").textContent = "Leo los carteles y cuento lo que hay en cada sala. Puede tardar unos minutos.";
+  };
+  xhr.onload = () => {
+    bloquear(false);
+    const r = xhr.response || {};
+    if (xhr.status === 401) return aviso("Falta el código de acceso. Vuelve a escanear el QR que aparece en el Mac.", "error");
+    if (xhr.status >= 400 || r.error) return aviso(esc(r.error || `Error ${xhr.status} al analizar el video.`), "error");
+    aviso("");
+    $("#nombre").value = nombrePorDefecto();
+    $("#es-base").checked = false;
+    mostrar(r);
+  };
+  xhr.onerror = () => { bloquear(false); aviso("Se cortó la conexión con el Mac. Revisa que el iPhone siga en la misma wifi e inténtalo de nuevo.", "error"); };
+  xhr.send(fd);
+}
+
+function tablaCambios(c) {
+  if (!c) return "";
+  const reales = c.cambios.filter((x) => x.cambio !== "sin_cambio");
+  const extra = [];
+  if (c.solo_en_base.length) extra.push(`No se recorrió (no se compara): <b>${c.solo_en_base.map(esc).join(", ")}</b>.`);
+  if (c.solo_en_nuevo.length) extra.push(`Salas nuevas que la base no tenía: <b>${c.solo_en_nuevo.map(esc).join(", ")}</b>.`);
+  return `<h3>Comparado con la base «${esc(c.base.nombre)}»</h3>
+    ${extra.map((t) => `<div class="aviso">${t}</div>`).join("")}
+    ${reales.length ? `<table><thead><tr><th>Cambio</th><th>Objeto</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>
+      ${reales.map((x) => `<tr><td><span class="cambio c-${x.cambio}">${NOMBRES[x.cambio]}</span></td>
+        <td>${esc(x.tipo)}<div class="muted">${esc(x.detalle)}</div></td><td class="num">${x.total_antes}</td><td class="num">${x.total_despues}</td></tr>`).join("")}
+    </tbody></table>` : `<div class="aviso ok">Sin cambios en las salas que ambos recorridos filmaron.</div>`}`;
+}
+
+function contar(s) { return (s.objetos || []).reduce((b, o) => b + (parseInt(o.cantidad) || 0), 0); }
+
+function mostrar(inv) {
+  const salas = Object.entries(inv.salas || {});
+  const total = salas.reduce((a, [, s]) => a + contar(s), 0);
+  const demo = String(inv.motor || "").includes("MODO DEMO");
+  const res = $("#resultado");
+  res.hidden = false;
+  res.innerHTML = `
+    <h2>${esc(inv.nombre)} ${inv.es_base ? '<span class="base">BASE</span>' : ""}</h2>
+    ${demo ? '<span class="chip demo">Modo demo – conteos de ejemplo, sin IA</span>' : `<span class="chip">${esc(inv.motor)}</span>`}
+    <div class="resumen">
+      <div class="kpi"><b>${salas.length}</b>salas</div>
+      <div class="kpi"><b>${total}</b>objetos</div>
+      <div class="kpi"><b>${Math.round(inv.duracion_seg || 0)} s</b>de video</div>
+    </div>
+    ${inv.es_base && !inv.comparacion ? '<div class="aviso ok">Este recorrido quedó como <b>base</b>. Los próximos se comparan con él.</div>' : ""}
+    ${tablaCambios(inv.comparacion)}
+    <h3>Qué hay en cada sala</h3>
+    ${salas.map(([nombre, s]) => `
+      <div class="sala">
+        <div class="sala-cab"><span>${esc(nombre)}</span><span>${contar(s)}</span></div>
+        <div class="tira">${(s.fotos || []).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join("")}</div>
+        ${s.error ? `<div class="aviso error">${esc(s.error)}</div>` : ""}
+        <table><tbody>${(s.objetos || []).map((o) => `<tr><td>${esc(o.tipo)}</td><td class="num">${esc(o.cantidad)}</td></tr>`).join("")
+          || '<tr><td class="muted">Sin objetos.</td></tr>'}</tbody></table>
+      </div>`).join("") || '<div class="aviso">No se identificó ninguna sala: muestra el cartel unos segundos al entrar a cada sala.</div>'}
+    <div class="acciones">
+      ${inv.es_base ? "" : '<button class="btn" id="btn-base">Usar este recorrido como nueva base</button>'}
+      <a class="btn prim" href="/inventario">Ver en el inventario →</a>
+    </div>`;
+  const b = $("#btn-base");
+  if (b) b.addEventListener("click", async () => {
+    b.disabled = true;
+    const r = await (await fetch(`/api/inventario/${encodeURIComponent(inv.id)}/base`, { method: "POST" })).json();
+    if (r.error) { alert(r.error); b.disabled = false; return; }
+    mostrar(r);
+  });
+  res.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+for (const id of ["#video-camara", "#video-galeria"]) {
+  $(id).addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; subir(f); });
+}
+$("#nombre").value = nombrePorDefecto();
+
+fetch("/api/inventario").then((r) => r.json()).then((r) => {
+  if (r.error) return aviso(esc(r.error), "error");
+  $("#info-vision").textContent = (r.vision_real ? r.vision : "Visión en modo demo: conteos de ejemplo, sin IA ni costo.")
+    + (r.base ? "" : " Todavía no hay base: el primer recorrido que subas quedará como base.");
+}).catch(() => {});
+</script>
+</body>
+</html>

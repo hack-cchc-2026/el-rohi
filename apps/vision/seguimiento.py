@@ -25,8 +25,9 @@ def process(src,video=True,title=None,prior=None,progress=print):
     frames=extract(src,d,video,progress)
     keyframes(d,frames,progress)
     track(frames)
-    verify(d,frames,progress)
-    result=dict(id=k,title=title or src.name,video=video,frames=frames,previo=prior or [],fecha=time.time())
+    gasto=verify(d,frames,progress)
+    result=dict(id=k,title=title or src.name,video=video,frames=frames,previo=prior or [],fecha=time.time(),
+                gasto_bedrock_usd=gasto or 0)
     if not video and Path('modelo/datos/bodega/piloto.pt').is_file():
         try:
             from especialista import sugerir

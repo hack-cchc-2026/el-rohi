@@ -57,6 +57,38 @@ def guardar_conversacion(db: DB, usuario: str, rol: str, texto: str, sesion: str
 # =============================================================================================
 # Agente con IA real
 # =============================================================================================
+def a_bedrock(mensajes: list) -> list:
+    """Mensajes en formato Anthropic (texto, tool_use, tool_result) → formato de la Converse API de Bedrock."""
+    salida = []
+    for m in mensajes:
+        bloques = m["content"] if isinstance(m["content"], list) else [{"type": "text", "text": m["content"]}]
+        contenido = []
+        for b in bloques:
+            t = b.get("type")
+            if t == "text" and b.get("text"):
+                contenido.append({"text": b["text"]})
+            elif t == "tool_use":
+                contenido.append({"toolUse": {"toolUseId": b["id"], "name": b["name"], "input": b.get("input", {})}})
+            elif t == "tool_result":
+                contenido.append({"toolResult": {"toolUseId": b["tool_use_id"], "content": [{"text": str(b.get("content", ""))}]}})
+        salida.append({"role": m["role"], "content": contenido or [{"text": "."}]})
+    return salida
+
+
+def desde_bedrock(datos: dict) -> dict:
+    """Respuesta de la Converse API → mismo formato que la API de Anthropic (content, usage, stop_reason)."""
+    contenido = []
+    for b in datos.get("output", {}).get("message", {}).get("content", []):
+        if "text" in b:
+            contenido.append({"type": "text", "text": b["text"]})
+        elif "toolUse" in b:
+            u = b["toolUse"]
+            contenido.append({"type": "tool_use", "id": u["toolUseId"], "name": u["name"], "input": u.get("input", {})})
+    uso = datos.get("usage", {})
+    return {"content": contenido, "stop_reason": datos.get("stopReason"),
+            "usage": {"input_tokens": uso.get("inputTokens", 0), "output_tokens": uso.get("outputTokens", 0)}}
+
+
 class AgenteIA:
     URL = "https://api.anthropic.com/v1/messages"
 
@@ -65,12 +97,34 @@ class AgenteIA:
         self.historial: dict[str, list] = {}
 
     def _llamar(self, sistema: str, mensajes: list) -> dict:
+        if config.IA_PROVEEDOR == "bedrock":
+            return self._llamar_bedrock(sistema, mensajes)
         r = requests.post(self.URL, timeout=120, headers={
             "x-api-key": config.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"},
             json={"model": config.LLM_MODELO, "max_tokens": 16000, "system": sistema, "tools": esquemas_para_llm(),
                   "messages": mensajes, "output_config": {"effort": "medium"}})
         r.raise_for_status()
         return r.json()
+
+    _bedrock = None
+
+    def _cliente_bedrock(self):
+        if AgenteIA._bedrock is None:
+            import boto3  # solo se necesita con Bedrock activado
+            extra = ({"aws_access_key_id": config.AWS_ACCESS_KEY_ID, "aws_secret_access_key": config.AWS_SECRET_ACCESS_KEY}
+                     if config.AWS_ACCESS_KEY_ID and config.AWS_SECRET_ACCESS_KEY else {})
+            AgenteIA._bedrock = boto3.client("bedrock-runtime", region_name=config.BEDROCK_REGION, **extra)
+        return AgenteIA._bedrock
+
+    def _llamar_bedrock(self, sistema: str, mensajes: list) -> dict:
+        """Misma conversación (formato de la API de Anthropic) por la Converse API de Bedrock.
+        Devuelve la respuesta traducida al formato de Anthropic, para que el resto del ciclo no cambie."""
+        datos = self._cliente_bedrock().converse(
+            modelId=config.BEDROCK_LLM_MODELO, system=[{"text": sistema}], messages=a_bedrock(mensajes),
+            toolConfig={"tools": [{"toolSpec": {"name": t["name"], "description": t["description"],
+                                                "inputSchema": {"json": t["input_schema"]}}} for t in esquemas_para_llm()]},
+            inferenceConfig={"maxTokens": 4096, "temperature": 0})
+        return desde_bedrock(datos)
 
     def procesar(self, usuario: str, texto: str, sesion: str) -> dict:
         db = self.db
@@ -89,7 +143,7 @@ class AgenteIA:
             return {"respuesta": uso_ia.MENSAJE_TOPE, "pasos": [], "modo": config.etiqueta_modo(), "costo": None}
         mensajes.append({"role": "user", "content": f"[{usuario}] {texto}"})
         pasos = []
-        gasto = uso_ia.Acumulador(db, "chat", sesion, config.LLM_MODELO)
+        gasto = uso_ia.Acumulador(db, "chat", sesion, config.llm_modelo())
         for _ in range(config.MAX_ITERACIONES_AGENTE):
             try:
                 resp = self._llamar(sistema, mensajes)

@@ -63,7 +63,7 @@ def test_pregunta_registra_su_costo_y_respeta_el_tope(op, monkeypatch):
             "usage": {"input_tokens": 10_000, "output_tokens": 1_000}}
     monkeypatch.setattr(ag, "_llamar", lambda *a: resp)
     r = ag.procesar("María González", "hola", "t1")
-    assert r["costo"]["usd"] == pytest.approx(D.costo_ia_usd(config.LLM_MODELO, 10_000, 1_000), abs=1e-5)
+    assert r["costo"]["usd"] == pytest.approx(D.costo_ia_usd(config.llm_modelo(), 10_000, 1_000), abs=1e-5)
     mes = uso_ia.resumen_mes(op)
     assert mes["por_origen"]["chat"]["veces"] == 1 and not mes["tope_alcanzado"]
     monkeypatch.setattr(config, "IA_TOPE_MES_USD", 0.0001)

@@ -33,4 +33,8 @@ if __name__ == "__main__":
             print("Base de operación creada de nuevo, sin movimientos.")
     entorno = "DEMO (fecha simulada)" if config.ES_DEMO else "OPERACIÓN (fecha real)"
     print(f"FAENA AI · {entorno} · {config.etiqueta_modo()} · http://localhost:{config.PORT}")
+    if config.PLATAFORMA_LAN:
+        from faena import acceso_movil
+        url = acceso_movil.url_camara()
+        print(f"Acceso desde el iPhone (misma wifi): {url or 'sin IP de red local'} · código {config.CODIGO_ACCESO}")
     uvicorn.run("faena.app:app", host=config.HOST, port=config.PORT, log_level="warning")

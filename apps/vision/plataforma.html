@@ -83,8 +83,9 @@ async function show(i){
  let w=c.measureText(txt).width+8,l=Math.min(x,im.width-w),top=Math.max(0,y-h)
  c.fillRect(l,top,w,h);c.fillStyle='white';c.fillText(txt,l+4,top+h*.79)}
  let btn=el($('items'),'button',txt);btn.className='det '+(ok?'ok':'')
- el(btn,'small',t.modelo+' · '+t.clase+' '+Math.round(t.puntaje*100)+'% · CLIP '+t.clip)
- el(btn,'small',t.manual?(t.n?'Manual':'Descartada'):ok?'Coincidencia provisional':'Por revisar')
+ el(btn,'small',t.modelo+' · '+(t.dino||t.clase)+' '+Math.round(t.puntaje*100)+'% · CLIP '+t.clip+(t.arbitro!==undefined?' · Nova '+(t.arbitro||'no sabe'):''))
+ el(btn,'small',t.manual?(t.n?'Manual':'Descartada'):t.estado_id==='confirmado'?'Confirmado (DINO y CLIP)':t.estado_id==='confirmado_arbitro'?'Confirmado por árbitro (2 de 3)':ok?'Coincidencia provisional':'Por revisar')
+ if(t.unidades&&!t.manual)el(btn,'small','≈ '+t.unidades.estimado+' unidades (rango '+t.unidades.minimo+'–'+t.unidades.maximo+', estimado por IA, sin validar)')
  if(t.superficie)btn.title='Textura cercana · '+t.superficie+' / '+t.ref
  if(pilot){btn.disabled=true;continue}
  btn.onclick=async()=>{stop();let name=prompt('Categoría de esta zona',cls(t));if(!name)return

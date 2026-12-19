@@ -27,35 +27,88 @@ def library():
     path=folder/('clip-'+str(len(rows))+'.npy')
     if not path.exists():np.save(path,embed([Image.open(folder/(k+'.jpg')).convert('RGB') for k,_ in rows]))
     return rows,np.load(path)
+def textos_vocab():
+    """Un vector de texto por clase del vocabulario (promedio de sus frases) y uno para el fondo."""
+    from identificacion import VOCAB,FONDO
+    grupos=[(n,frases) for n,_,_,frases,_ in VOCAB]+[FONDO]
+    tok=Tokenizer.from_file('modelo/clip/tokenizer.json')
+    tok.enable_padding(pad_id=49407)
+    vecs=[]
+    for _,frases in grupos:
+        ids=np.array([v.ids for v in tok.encode_batch(['a photograph of '+t for t in frases])],np.int64)
+        vecs.append(norm(norm(session('clip/text_model_quantized').run(None,dict(input_ids=ids))[0]).mean(0)))
+    return [n for n,_ in grupos],np.stack(vecs)
+_vocab=None
+def vocab():
+    global _vocab
+    if _vocab is None:_vocab=textos_vocab()
+    return _vocab
 def verify(d,frames,progress=print):
+    import identificacion as ID
     crops=[];chosen={}
     for f in frames:
         for t in f['items']:
             idx=t['track']
             if idx not in chosen or t['puntaje']>chosen[idx][0]['puntaje']:chosen[idx]=(t,f)
     if not chosen:return
+    images={}
     for t,f in chosen.values():
-        im=Image.open(d/f['file']).convert('RGB')
+        im=images.setdefault(f['file'],Image.open(d/f['file']).convert('RGB'))
         crops.append(im.crop(t['caja']))
     progress(f'CLIP · {len(crops)} recortes')
-    if not crops:return
     path=d/'vectores.npz'
     ids=list(chosen)
     key=hashlib.sha256(str([(t['caja'],f['file']) for t,f in chosen.values()]).encode()).hexdigest()
     if path.exists() and str(np.load(path)['key'])==key:v=np.load(path)['v']
     else:
         v=embed(crops);np.savez(path,v=v,key=key)
-    matches=v@text().T
+    nombres,tv=vocab()
+    sims=v@tv.T
+    probs=np.exp(100*(sims-sims.max(1,keepdims=True)));probs/=probs.sum(1,keepdims=True)
     rows,refs=library()
-    checks={}
+    usar_ia=ID.bedrock_disponible()
+    cache=d/'identificacion-v2.json'
+    previo=json.loads(cache.read_text()) if cache.exists() else {}
+    checks={};gasto=0.0
     for i,idx in enumerate(ids):
-        name=list(catalog)[matches[i].argmax()]
-        info={'clip':name}
+        t,f=chosen[idx]
+        orden=probs[i].argsort()[::-1][:3]
+        top3=[[nombres[j],round(float(probs[i][j]),3)] for j in orden]
+        info={'clip':top3[0][0],'clip_top3':top3,'dino':t['clase']}
         if rows:
             k,mat=rows[(refs@v[i]).argmax()]
             info.update(ref=k,superficie=mat)
+        clave=f"{f['file']}:{t['caja']}"
+        if t['clase'] not in ID.NOMBRES:      # YOLO (persona, vehículo, mueble): no pasa por el vocabulario de obra
+            info.update(clase=t['clase'],estado_id='confirmado' if t['puntaje']>=.5 else 'revisar')
+        else:
+            arb=None
+            necesita=not(info['clip']==t['clase'] and t['puntaje']>=ID.UMBRAL.get(t['clase'],.3))
+            if necesita and usar_ia:
+                if clave in previo and 'arbitro' in previo[clave]:arb=previo[clave]['arbitro']
+                else:
+                    progress(f'Nova Pro · árbitro #{idx}')
+                    try:
+                        arb,conf,usd=ID.arbitrar(images[f['file']],t['caja'],d.name);gasto+=usd
+                    except Exception as e:
+                        arb=None;info['arbitro_error']=str(e)[:120]
+                info['arbitro']=arb
+            clase,estado=ID.decidir(t['clase'],t['puntaje'],info['clip'],arb)
+            info.update(clase=clase,estado_id=estado)
+            if estado!='revisar' and usar_ia:
+                if clave in previo and 'unidades' in previo[clave]:info['unidades']=previo[clave]['unidades']
+                else:
+                    progress(f'Nova Pro · unidades #{idx}')
+                    try:
+                        info['unidades'],usd=ID.estimar_unidades(images[f['file']],t['caja'],clase,d.name);gasto+=usd
+                    except Exception as e:
+                        info['unidades']=None;info['unidades_error']=str(e)[:120]
+        info['acuerdo']=info['estado_id']!='revisar'
         checks[idx]=info
+        # Solo se guarda lo que Bedrock respondió de verdad: un error se reintenta en el próximo análisis.
+        previo[clave]={k:info[k] for k in ('arbitro','unidades') if k in info and k+'_error' not in info}
+    write(cache,previo)
     for f in frames:
         for t in f['items']:
             t.update(checks[t['track']])
-            t['acuerdo']=t['clip']==t['clase'] and t['puntaje']>=.35
+    return round(gasto,5)

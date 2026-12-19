@@ -369,7 +369,11 @@ def costo_ocioso(dias: int, tarifa_diaria: float, cantidad: float) -> float:
 # Los tokens de razonamiento se cobran como salida. Modelo desconocido → no se inventa un precio (None).
 # US$ por millón de tokens (entrada, salida). Nova Lite: precio bajo demanda de Bedrock (referencial; confirmar en la consola).
 PRECIOS_IA_USD_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
-                       "amazon.nova-lite-v1:0": (0.06, 0.24), "us.amazon.nova-lite-v1:0": (0.06, 0.24)}
+                       "amazon.nova-lite-v1:0": (0.06, 0.24), "us.amazon.nova-lite-v1:0": (0.06, 0.24),
+                       # Bedrock bajo demanda, perfiles globales (referencial; confirmar en la consola de AWS)
+                       "global.anthropic.claude-sonnet-4-6": (3.0, 15.0),
+                       "global.anthropic.claude-haiku-4-5-20251001-v1:0": (1.0, 5.0),
+                       "us.amazon.nova-pro-v1:0": (0.80, 3.20)}
 
 
 def costo_ia_usd(modelo: str, tokens_entrada: int, tokens_salida: int) -> float | None:

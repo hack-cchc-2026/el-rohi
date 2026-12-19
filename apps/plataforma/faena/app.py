@@ -26,6 +26,7 @@ from .monitor import MonitorEnSegundoPlano, avanzar_reloj, ejecutar_monitor, pro
 from . import nube, uso_ia
 from .recorrido_svc import CARPETA, SESIONES_VIVO, SesionVivo, analizar_video, zonas_obra, _motor
 from . import inventario_video as INV
+from . import acceso_movil
 
 WEB = config.RAIZ / "web"
 db = DB(config.DB_PATH)
@@ -66,6 +67,24 @@ async def inicio(_):
 
 async def captura(_):
     return FileResponse(WEB / "captura.html")
+
+
+async def camara(_):
+    return FileResponse(WEB / "camara.html")
+
+
+async def acceso_movil_api(req: Request):
+    """Datos para el recuadro «Abrir en el iPhone» de /inventario. Solo para este Mac: lleva el código de acceso."""
+    if not acceso_movil.es_local(req.scope):
+        return ok({"error": "Solo disponible en el Mac donde corre FAENA"}, 403)
+    if not config.PLATAFORMA_LAN:
+        return ok({"lan": False, "puerto": config.PORT,
+                   "como_activar": "Detén la plataforma y iníciala con FAENA_PLATAFORMA_LAN=1 "
+                                   f"(por ejemplo: FAENA_PLATAFORMA_LAN=1 FAENA_PORT={config.PORT} python run.py --demo)."})
+    url = acceso_movil.url_camara()
+    if not url:
+        return ok({"lan": True, "url": None, "error": "Este Mac no tiene una IP de red local: conéctalo a la wifi."})
+    return ok({"lan": True, "url": url, "codigo": config.CODIGO_ACCESO, "qr_svg": acceso_movil.qr_svg(url)})
 
 
 # ------------------------------------------------------------------------------------------ API
@@ -331,9 +350,7 @@ async def inventario_pagina(_):
 
 
 async def inventario_subir(req: Request):
-    if not config.vision_real():
-        return ok({"error": "El inventario por video necesita visión real. En .env usa FAENA_VISION_PROVEEDOR=bedrock "
-                            "(o anthropic con su clave) y reinicia FAENA."}, 400)
+    # Sin visión real (modo demo) se usa INV.MotorDemo: conteos de ejemplo, rotulados y sin costo.
     form = await req.form()
     archivo = form.get("video")
     if archivo is None:
@@ -354,7 +371,8 @@ async def inventario_subir(req: Request):
         shutil.rmtree(carpeta, ignore_errors=True)
         return ok({"error": "El video pesa más de 2 GB. Grábalo en menor resolución (1080p basta)."}, 413)
     try:
-        inv = await run_in_threadpool(INV.analizar, db, _motor(), ruta, str(form.get("nombre") or "").strip()[:60], iid)
+        motor = _motor() if config.vision_real() else INV.MotorDemo(iid)
+        inv = await run_in_threadpool(INV.analizar, db, motor, ruta, str(form.get("nombre") or "").strip()[:60], iid)
     except (ValueError, SystemExit) as e:
         return ok({"error": str(e)}, 400)
     except Exception as e:
@@ -515,7 +533,8 @@ async def ciclo_vida(_app):
 
 
 rutas = [
-    Route("/", inventario_pagina), Route("/inventario", inventario_pagina), Route("/panel", inicio), Route("/captura", captura),
+    Route("/", inventario_pagina), Route("/inventario", inventario_pagina), Route("/panel", inicio), Route("/captura", captura), Route("/camara", camara),
+    Route("/api/acceso-movil", acceso_movil_api),
     Route("/api/inventario", inventario_lista), Route("/api/inventario/video", inventario_subir, methods=["POST"]),
     Route("/api/inventario/borrar-todo", inventario_eliminar_todos, methods=["POST"]),
     Route("/api/inventario-papelera", inventario_papelera),
@@ -551,3 +570,4 @@ rutas.append(Mount("/recorridos", StaticFiles(directory=CARPETA), name="recorrid
 rutas.append(Mount("/camaras", StaticFiles(directory=config.DB_PATH.parent / "camaras"), name="camaras"))  # /camaras/<base>/...
 
 app = Starlette(routes=rutas, lifespan=ciclo_vida)
+app.add_middleware(acceso_movil.AccesoMovil)   # no hace nada salvo FAENA_PLATAFORMA_LAN=1
