@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -53,6 +54,13 @@ DB_PATH = Path(_get("FAENA_DB", str(RAIZ / "datos" / ("faena_demo.db" if ES_DEMO
 USUARIO_PANEL = _get("FAENA_USUARIO_PANEL", "María González")
 MONITOR_SEGUNDOS = int(_get("FAENA_MONITOR_SEG", "60"))   # 0 = desactivado (se ejecuta a mano o al mover el reloj)
 HOST = _get("FAENA_HOST", "127.0.0.1")   # solo este equipo; Docker fija 0.0.0.0 dentro del contenedor
+# Acceso desde el iPhone por la wifi (cámara del recorrido diario). Apagado salvo FAENA_PLATAFORMA_LAN=1.
+# Encendido: escucha en todas las interfaces y exige un código de acceso a todo lo que no venga de este Mac.
+# El código sale de FAENA_CODIGO_ACCESO o se genera al azar en cada inicio. HTTP sin cifrar: solo en una wifi de confianza.
+PLATAFORMA_LAN = _get("FAENA_PLATAFORMA_LAN", "0") == "1"
+CODIGO_ACCESO = _get("FAENA_CODIGO_ACCESO", "").strip() or secrets.token_hex(4)
+if PLATAFORMA_LAN:
+    HOST = "0.0.0.0"
 PORT = int(_get("FAENA_PORT", "8000"))
 MAX_ITERACIONES_AGENTE = int(_get("FAENA_MAX_ITER", "12"))
 

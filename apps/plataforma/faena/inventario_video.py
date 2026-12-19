@@ -17,6 +17,7 @@ import csv
 import io
 import json
 import os
+import random
 import re
 import shutil
 import unicodedata
@@ -355,6 +356,38 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
     }
     guardar(inv)
     return inv
+
+
+class MotorDemo:
+    """Modo demo sin IA ni costo, para mostrar el recorrido diario desde el iPhone sin claves de Bedrock.
+    Responde con carteles y conteos DE EJEMPLO (no mira las fotos) y queda rotulado así en el inventario y en la UI.
+    Cada video recibe pequeñas variaciones (según su id) para que la comparación con la base muestre cambios."""
+    nombre = "mock (MODO DEMO – respuestas de ejemplo, sin IA)"
+    modelo = "mock"
+    CARTELES = {0: "Sala de trabajo", 4: "Sala de descanso", 8: "Baño"}      # segundo del video → cartel
+    EJEMPLO = {
+        "SALA DE TRABAJO": {"silla": 6, "mesa": 2, "monitor / pantalla": 3, "computador / notebook": 2, "basurero": 1},
+        "SALA DE DESCANSO": {"silla": 4, "mesa": 1, "microondas": 1, "refrigerador": 1, "hervidor": 1},
+        "BAÑO": {"lavamanos": 2, "inodoro": 2, "espejo": 2, "dispensador (papel / jabón)": 2},
+    }
+
+    def __init__(self, semilla: str = ""):
+        self.azar = random.Random(semilla)
+        self.vistas = 0
+
+    def consultar(self, imagenes, texto, max_tokens=2000):
+        if "Para CADA foto" in texto:
+            n0, self.vistas = self.vistas, self.vistas + len(imagenes)
+            return {"fotos": [{"i": i, "cartel": self.CARTELES.get(n0 + i)} for i in range(len(imagenes))]}
+        m = re.search(r'de la sala "([^"]+)"', texto)
+        sala = m.group(1) if m else ""
+        objetos = []
+        for tipo, cantidad in self.EJEMPLO.get(sala, {}).items():
+            cantidad = max(0, cantidad + self.azar.choice((0, 0, 0, -1, 1)))
+            if cantidad:
+                objetos.append({"tipo": tipo, "cantidad": cantidad, "confianza": "media",
+                                "ubicacion": "ejemplo (modo demo)", "fotos": [0]})
+        return {"sala": sala, "objetos": objetos}
 
 
 # ------------------------------------------------------------------------------------------ almacenamiento
