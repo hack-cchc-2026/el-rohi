@@ -78,10 +78,10 @@ Sale de la columna VG del listado de OC de Fernando: el VG de cada OC es el íte
 | `cantidad` | Cantidad de esa OC. Las cantidades por material suman lo mismo que `materiales.csv`. |
 | `nota` | Por qué quedó sin vincular. |
 
-Los 38 materiales de `materiales.csv` quedan vinculados a una partida. No se eligió ninguna partida a mano.
+Los 41 materiales de `materiales.csv` quedan vinculados a una partida. 38 salen del VG de su OC. Las OC de otros 3 no traen VG, así que Fernando les asignó la partida el 19/12/2026: el cemento (M-045) y el ladrillo (M-047) van a la 2,7,1 ALBAÑILERIA, y la malla ACMA (M-043) va a la 2,4,3 MALLA ACMA C-188 (ENFIERRADURA). Esos 3 tienen `vg` vacío y lo dicen en `nota`.
 
 **Sacados por decisión de Fernando (19/12/2026: "si no los trae los sacas").** Se eliminaron de `materiales.csv` y del vínculo los materiales cuya OC no trae VG o trae un VG que no existe en el presupuesto:
-- OC sin VG: plancha L/frío 1.2 y tubulares rectangulares 150/100/3, 80/40/2 y 60/40/2 (OC 3033), malla ACMA C-188 (2990), escalerilla ACMA (3022), cemento CBB 25 kg (3036), ladrillo Santiago (3038) y Firetex FX 5062 (3178).
+- OC sin VG: plancha L/frío 1.2 y tubulares rectangulares 150/100/3, 80/40/2 y 60/40/2 (OC 3033), escalerilla ACMA (3022) y Firetex FX 5062 (3178).
 - VG `2.61`: perfil ángulo 30/30/3 y pletina A270ES 32*3 (OC 2906).
 - Base estabilizada (M-014): se sacó la OC 3056 (292 m3, sin VG). Quedan 265 m3 de las OC 2533 y 2878 (partida 2,1,3).
 
