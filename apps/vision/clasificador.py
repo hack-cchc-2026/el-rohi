@@ -65,6 +65,10 @@ def verify(d,frames,progress=print):
     nombres,tv=vocab()
     sims=v@tv.T
     probs=np.exp(100*(sims-sims.max(1,keepdims=True)));probs/=probs.sum(1,keepdims=True)
+    from corinto import referencias
+    ejemplos=referencias()[:64]
+    if ejemplos:
+        banco=embed([Image.open(p).convert('RGB') for _,_,p in ejemplos])
     rows,refs=library()
     usar_ia=ID.bedrock_disponible()
     cache=d/'identificacion-v2.json'
@@ -75,6 +79,10 @@ def verify(d,frames,progress=print):
         orden=probs[i].argsort()[::-1][:3]
         top3=[[nombres[j],round(float(probs[i][j]),3)] for j in orden]
         info={'clip':top3[0][0],'clip_top3':top3,'dino':t['clase']}
+        if ejemplos:
+            scores=banco@v[i]
+            j=int(scores.argmax())
+            info.update(studio=ejemplos[j][0]+' · '+ejemplos[j][1],similitud=round(float(scores[j]),3))
         if rows:
             k,mat=rows[(refs@v[i]).argmax()]
             info.update(ref=k,superficie=mat)
