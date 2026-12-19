@@ -53,9 +53,27 @@ def codigo_valido(valor: str | None) -> bool:
     return bool(valor) and secrets.compare_digest(str(valor).encode(), config.CODIGO_ACCESO.encode())
 
 
+# Cabeceras que pone un proxy o túnel (Cloudflare, ngrok, nginx): el pedido viene de afuera aunque entre por 127.0.0.1.
+CABECERAS_PROXY = {b"x-forwarded-for", b"forwarded", b"x-real-ip", b"cf-connecting-ip", b"cf-ray", b"x-forwarded-host"}
+
+
 def es_local(scope) -> bool:
     cliente = scope.get("client")
-    return bool(cliente) and cliente[0] in LOCALES
+    if not (bool(cliente) and cliente[0] in LOCALES):
+        return False
+    for k, v in scope.get("headers", []):
+        k = k.lower()
+        if k in CABECERAS_PROXY:
+            return False
+        if k == b"host" and v.decode("latin-1").split(":")[0].lower() not in LOCALES:
+            return False
+    return True
+
+
+def _por_https(scope) -> bool:
+    if scope.get("scheme") == "https":
+        return True
+    return any(k.lower() == b"x-forwarded-proto" and v.strip().lower() == b"https" for k, v in scope.get("headers", []))
 
 
 PAGINA_SIN_CODIGO = """<!doctype html><html lang="es-CL"><head><meta charset="utf-8">
@@ -82,7 +100,7 @@ class AccesoMovil:
         if codigo_valido(query.get("codigo")):
             resto = urlencode({k: v for k, v in query.items() if k != "codigo"})
             destino = scope.get("path", "/") + (f"?{resto}" if resto else "")
-            cookie = f"{COOKIE}={config.CODIGO_ACCESO}; Path=/; Max-Age={DURACION_COOKIE}; HttpOnly; SameSite=Lax"
+            cookie = f"{COOKIE}={config.CODIGO_ACCESO}; Path=/; Max-Age={DURACION_COOKIE}; HttpOnly; SameSite=Lax" + ("; Secure" if _por_https(scope) else "")
             return await _responder(send, 303, b"", [(b"location", destino.encode()), (b"set-cookie", cookie.encode())])
         if codigo_valido(_cookie(scope, COOKIE)):
             return await self.app(scope, receive, send)

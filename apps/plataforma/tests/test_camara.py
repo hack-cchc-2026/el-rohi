@@ -73,16 +73,31 @@ def test_el_mac_entra_sin_codigo(cliente, monkeypatch):
     monkeypatch.setattr(config, "PLATAFORMA_LAN", True)
     monkeypatch.setattr(acceso_movil, "ip_lan", lambda: "192.168.1.20")
     from faena import app as A
-    local = TestClient(A.app, client=("127.0.0.1", 50000))
+    local = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874")
     assert local.get("/camara").status_code == 200
     r = local.get("/api/acceso-movil").json()
     assert r["url"] == f"http://192.168.1.20:{config.PORT}/camara?codigo=c0d1g0"
     assert r["qr_svg"].lstrip().startswith("<?xml") or "<svg" in r["qr_svg"]
 
 
+def test_tunel_por_127_0_0_1_igual_exige_codigo(cliente, monkeypatch):
+    monkeypatch.setattr(config, "PLATAFORMA_LAN", True)
+    from faena import app as A
+    tunel = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874")
+    for cab in ({"cf-connecting-ip": "203.0.113.9"}, {"x-forwarded-for": "203.0.113.9"}):
+        assert tunel.get("/camara", headers=cab).status_code == 401
+        assert tunel.get("/api/inventario", headers=cab).status_code == 401
+        assert tunel.get("/api/acceso-movil", headers=cab).status_code in (401, 403)
+    assert tunel.get("/camara", headers={"host": "algo.trycloudflare.com"}).status_code == 401
+    r = tunel.get("/camara?codigo=c0d1g0", headers={"cf-connecting-ip": "203.0.113.9", "x-forwarded-proto": "https"},
+                  follow_redirects=False)
+    assert r.status_code == 303
+    assert "Secure" in r.headers["set-cookie"]
+
+
 def test_acceso_movil_sin_lan_explica_como_activarlo(cliente):
     from faena import app as A
-    r = TestClient(A.app, client=("127.0.0.1", 50000)).get("/api/acceso-movil").json()
+    r = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874").get("/api/acceso-movil").json()
     assert r["lan"] is False and "FAENA_PLATAFORMA_LAN=1" in r["como_activar"]
 
 
