@@ -1,0 +1,12 @@
+{
+  "nota": "Etiquetas puestas a ojo por Claude el 19/12/2026 mirando cada foto; NO son un conteo humano validado. Las fotos no están en git: bodega, patio y rec* vienen del bucket faena-ai-dev-media-jga-2026 (demo-aws/data), g* son cuadros del video de WhatsApp del 19/12.",
+  "fotos": {
+    "bodega.jpg": {"presentes": ["sacos", "bidon_plastico", "madera_elaborada"], "conteos": {"sacos": [28, 40]}},
+    "patio.jpg":  {"presentes": ["pino", "fierro_barras", "sacos", "ladrillo", "bloque_hormigon"], "conteos": {"sacos": [5, 8]}},
+    "g0.jpg":     {"presentes": ["sacos", "plancha_yeso_fibrocemento"]},
+    "g2.jpg":     {"presentes": ["sacos", "plancha_yeso_fibrocemento", "perfil_acero", "tubo_pvc"]},
+    "g3.jpg":     {"presentes": ["sacos", "perfil_acero", "tubo_pvc"]},
+    "rec0.jpg": {"presentes": []}, "rec1.jpg": {"presentes": []}, "rec2.jpg": {"presentes": []},
+    "rec3.jpg": {"presentes": []}, "rec4.jpg": {"presentes": []}
+  }
+}

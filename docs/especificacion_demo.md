@@ -44,8 +44,8 @@ graba o sube el video, y ve en vivo cada paso del agente y el resultado por part
 |---|---|---|
 | `ver_plan` | Partidas activas de la semana según `gantt.csv`, con sus materiales y lo comprado por OC | Python |
 | `preparar_fotogramas` | Una foto cada N segundos del video (máximo 300); el agente elige N según el largo | Python |
-| `analizar_fotogramas` | Nova 2 Lite mira cada foto y responde con un **vocabulario cerrado** de familias, con formato forzado (tool use), cantidad, evidencia y confianza | Modelo de visión; Python valida y descarta lo que no cumple |
-| `verificar_material` | **Segunda opinión ciega**: Nova Pro analiza la foto completa sin saber qué se busca; se confirma solo si también lo ve | Modelo; Python compara |
+| `analizar_fotogramas` | Nova Pro mira cada foto y responde con un **vocabulario cerrado** de familias, con formato forzado (tool use), cantidad, evidencia y confianza | Modelo de visión; Python valida y descarta lo que no cumple |
+| `verificar_material` | **Segunda opinión ciega**: Qwen3 VL analiza la foto completa sin saber qué se busca; se confirma solo si también lo ve, y entonces Qwen cuenta esa familia por filas × capas | Modelo; Python compara |
 | `informe_final` | Junta las vistas **sin sumar tomas repetidas** (máximo de una sola foto) y arma el resultado por partida. Antes de cerrar exige segunda opinión de todo material esperado que se dio por visto | Python (`obra_corinto.py`) |
 
 **Resultado por partida:** Está · Está, tipo por confirmar · Revisar · No observado, con lo contado, lo comprado por OC
@@ -61,7 +61,25 @@ y la foto de evidencia. Lo visto que no corresponde a la semana va aparte.
 - Cada herramienta queda en `eventos` (encadenado por hash). Tope por recorrido (`FAENA_AGENTE_MAX_USD`, US$ 3) y tope mensual.
 - Respaldo: modo "Secuencia fija" con las mismas herramientas en orden fijo, rotulado.
 
-**Lo que se probó (19/12/2026),** con el único video real disponible (4 s, 478×358 px, interior de obra):
+**Prueba de visión del 19/12/2026** (`scripts/evaluar_vision.py`, 10 fotos reales: patio con fierro, ladrillo, pino y sacos;
+bodega con unos 30 sacos y bidones; 3 cuadros de un piso en obra; 5 interiores de oficina vacíos). Etiquetas a ojo de
+Claude en `docs/vision_etiquetas_prueba.json`, por validar con conteo humano.
+
+| Modelo | Aciertos | No vistos | Inventados | Sacos en bodega (≈30) | Sacos en patio (≈6) | US$ por 10 fotos |
+|---|---:|---:|---:|---:|---:|---:|
+| Nova Pro | 10 | 0 | 0 | 12 | 3 | 0,034 |
+| Nova 2 Lite | 9 | 1 | 2 | 30 | 12 | 0,013 |
+| Qwen3 VL 235B | 9 | 1 | 2 | 28 | 5 | 0,017 |
+| Gemma 3 27B | 9 | 1 | 3 | 20 | 5 | 0,005 |
+
+Por eso el agente usa **Nova Pro para identificar** (no inventó nada y separó el fierro de los perfiles) y **Qwen3 VL para la
+segunda opinión ciega y el conteo** de lo confirmado (en el conteo enfocado dio 24 sacos en bodega y 6 en el patio).
+Ningún modelo inventó materiales en los interiores vacíos después de los ajustes (salvo Gemma, que no se usa).
+
+El fierro (barras de enfierradura) no está en el catálogo de la obra, así que se reporta aparte como "fierro_barras"
+y ya no se confunde con perfiles o planchas. Las fotos vacías se responden vacías, y "otro material" sin decir qué es se descarta.
+
+**Primera prueba (19/12/2026),** con el único video real disponible (4 s, 478×358 px, interior de obra):
 - El agente corrió de punta a punta por unos US$ 0,035: vio los perfiles de acero y los sacos, no inventó ladrillo ni
   plancha de acero, y dejó aparte las planchas de yeso-cartón, la madera y los tubos de PVC.
 - Nova Lite inventaba materiales (ladrillo, áridos, sacos de mortero y cemento a la vez); Nova 2 Lite y Nova Pro, menos.

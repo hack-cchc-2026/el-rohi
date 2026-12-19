@@ -11,7 +11,7 @@ El jefe de terreno recorre la obra con la cámara del celular. Con lo que ve, el
 
 El jefe de terreno no llena planillas ni cambia lo que ya hace: graba el recorrido y recibe el resultado por partida, con la evidencia.
 
-> **Obra del demo:** Obra Corinto, un galpón de albañilería y cubiertas (Lote 2). Presupuesto de $288.933.514 y plazo de 6 meses.
+> **Obra del demo:** Obra Corinto, un galpón de albañilería y cubiertas. Presupuesto de $288.933.514 y plazo de 6 meses.
 > Especificación completa: [`docs/especificacion_demo.md`](docs/especificacion_demo.md).
 
 ---
@@ -107,12 +107,28 @@ Todos en la cuenta AWS de FAENA, región `us-east-2`, perfil `faena`.
 | Rol | Modelo actual (provisional) | Dónde se usa | Precio Bedrock según el código (US$ por millón de tokens, entrada / salida) |
 |---|---|---|---|
 | Agente del recorrido (planifica y explica) | Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) | `agente_recorrido.py` (`FAENA_AGENTE_MODELO`) | 0,80 / 3,20 |
-| Visión del agente (cada foto) | Amazon Nova 2 Lite (`us.amazon.nova-2-lite-v1:0`) | `agente_recorrido.py` (`FAENA_AGENTE_VISION`) | 0,33 / 2,75 |
-| Segunda opinión ciega del agente | Amazon Nova Pro | `agente_recorrido.py` (`FAENA_AGENTE_VERIFICA`) | 0,80 / 3,20 |
+| Visión del agente (identificar en cada foto) | Amazon Nova Pro | `agente_recorrido.py` (`FAENA_AGENTE_VISION`) | 0,80 / 3,20 |
+| Segunda opinión ciega y conteo | Qwen3 VL 235B (`qwen.qwen3-vl-235b-a22b`) | `agente_recorrido.py` (`FAENA_AGENTE_VERIFICA`) | 0,53 / 2,66 |
 | Inventario por salas | Amazon Nova Lite (`amazon.nova-lite-v1:0`) | Plataforma (por defecto) y `apps/vision/bedrock_real.py` | 0,06 / 0,24 |
 | Árbitro y conteo por pila | Amazon Nova Pro | `apps/vision/identificacion.py`, cuando DINO y CLIP no coinciden | 0,80 / 3,20 |
 
-Se eligió Nova 2 Lite para la visión del agente porque, en las fotos de prueba, Nova Lite inventaba materiales. Claude en Bedrock no está habilitado en la cuenta.
+Claude en Bedrock no está habilitado en la cuenta.
+
+**Prueba de visión del 19/12/2026** (`scripts/evaluar_vision.py`, 10 fotos reales: patio con fierro, ladrillo, pino y sacos;
+bodega con unos 30 sacos y bidones; 3 cuadros de un piso en obra; 5 interiores de oficina vacíos). Etiquetas a ojo de
+Claude en `docs/vision_etiquetas_prueba.json`, por validar con conteo humano.
+
+| Modelo | Aciertos | No vistos | Inventados | Sacos en bodega (≈30) | Sacos en patio (≈6) | US$ por 10 fotos |
+|---|---:|---:|---:|---:|---:|---:|
+| Nova Pro | 10 | 0 | 0 | 12 | 3 | 0,034 |
+| Nova 2 Lite | 9 | 1 | 2 | 30 | 12 | 0,013 |
+| Qwen3 VL 235B | 9 | 1 | 2 | 28 | 5 | 0,017 |
+| Gemma 3 27B | 9 | 1 | 3 | 20 | 5 | 0,005 |
+
+Por eso el agente usa **Nova Pro para identificar** (no inventó nada y separó el fierro de los perfiles) y **Qwen3 VL para la
+segunda opinión ciega y el conteo** de lo confirmado (en el conteo enfocado dio 24 sacos en bodega y 6 en el patio).
+Ningún modelo inventó materiales en los interiores vacíos después de los ajustes (salvo Gemma, que no se usa).
+
 
 Referencia de costo: el agente completo sobre el video de prueba de 4 segundos costó unos US$ 0,035. Un recorrido de 10 minutos con una foto cada 2 segundos debería quedar alrededor de US$ 0,5 a 1, según cuántas segundas opiniones pida el agente (estimado, no medido).
 

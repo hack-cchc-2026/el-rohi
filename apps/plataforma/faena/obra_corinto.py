@@ -40,7 +40,10 @@ OTRO = "otro_material"
 DISTRACTORES = {
     "plancha_yeso_fibrocemento": "planchas de yeso-cartón, fibrocemento u OSB apiladas",
     "tubo_pvc": "tubos de PVC u otras cañerías largas (no fittings)",
-    "madera_elaborada": "madera elaborada, terciado o pallets",
+    "madera_elaborada": "madera elaborada, terciado, tableros o pallets",
+    "fierro_barras": "barras de fierro estriado para hormigón armado (enfierradura), sueltas o en paquetes amarrados",
+    "bloque_hormigon": "bloques de hormigón o adoquines",
+    "bidon_plastico": "bidones o baldes plásticos de aditivos o líquidos (no tinetas de pintura)",
 }
 
 _PREFIJOS = [("PINO", "pino"), ("ANTICORROSIVO", "tineta_pintura"), ("MALLA SOMBRA", "malla_sombra"),
@@ -122,9 +125,11 @@ def validar_observacion(o: dict) -> dict | None:
     desc = str(o.get("evidencia") or "").strip()
     if not desc:
         return None
+    if fam == OTRO and len(str(o.get("detalle") or "").strip()) < 4:
+        return None     # "otro" sin decir qué es no sirve: suele ser mobiliario o ruido de una foto vacía
     return {"familia": fam, "cantidad": int(cant) if cant is not None else None, "confianza": round(conf, 2),
             "evidencia": desc[:200], "cantidad_aproximada": bool(o.get("cantidad_aproximada", True)),
-            "detalle": str(o.get("detalle") or "")[:120]}
+            "detalle": str(o.get("detalle") or "")[:120], "conteo": str(o.get("conteo") or "")[:120]}
 
 
 def consolidar(fotogramas: list[dict]) -> dict:
@@ -195,7 +200,7 @@ def informe(plan_obra: dict, consolidado: dict) -> dict:
             filas.append(fila)
     fuera = [{"familia": k, "descripcion": FAMILIAS.get(k) or DISTRACTORES.get(k, "material fuera del catálogo"), "detalles": v["detalles"],
               "evidencia": v["mejor"], "confianza": v["confianza"]}
-             for k, v in consolidado.items() if k not in esperadas]
+             for k, v in consolidado.items() if k not in esperadas and k != OTRO]   # "otro" no es accionable
     resumen = {e: sum(1 for f in filas if f["estado"].startswith(e)) for e in ("Está", "Revisar", "No observado")}
     return {"desde": plan_obra["desde"], "hasta": plan_obra["hasta"], "filas": filas,
             "no_planificado": fuera, "resumen": resumen}
