@@ -166,7 +166,7 @@ def escribir_xlsx(tareas: list[dict], inicio: dt.date) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "Gantt propuesta"
-    ws["A1"] = "CARTA GANTT PROPUESTA – duraciones por revisar"
+    ws["A1"] = "OBRA CORINTO – CARTA GANTT PROPUESTA – duraciones por revisar"
     ws["A1"].font = Font(bold=True, size=13)
     ws["A2"] = (f"Inicio PROVISIONAL {inicio:%d/%m/%Y}. Días hábiles de Chile. "
                 "Secuencia y duraciones propuestas por Claude, no salen de un documento de la obra.")
@@ -213,7 +213,7 @@ def escribir_project_xml(tareas: list[dict], inicio: dt.date) -> None:
     partes = [
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
         '<Project xmlns="http://schemas.microsoft.com/project">',
-        "<Name>Carta Gantt propuesta - Galpon Lote 2</Name>",
+        "<Name>Carta Gantt propuesta - Obra Corinto</Name>",
         "<Title>Carta Gantt PROPUESTA (duraciones por revisar)</Title>",
         f"<StartDate>{_fecha_xml(inicio, '08:00:00')}</StartDate>",
         "<ScheduleFromStart>1</ScheduleFromStart>",

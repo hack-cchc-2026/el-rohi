@@ -11,7 +11,7 @@ El jefe de terreno recorre la obra con la cámara del celular, desde el inicio h
 3. Dice si cada material **está o no está** donde debería.
 4. **Cuenta** cuántos hay.
 
-La obra del demo es un galpón de albañilería y cubiertas (Lote 2). Todos los datos son sintéticos o de ejemplo; no hay información empresarial real.
+La obra del demo se llama **Obra Corinto**: un galpón de albañilería y cubiertas (Lote 2 en el presupuesto y las OC). Todos los datos son sintéticos o de ejemplo; no hay información empresarial real.
 
 ## Flujo del recorrido
 
@@ -36,14 +36,12 @@ El detalle de cada archivo, y de lo que se sacó y por qué, está en [`datos/RE
 ## Qué ya existe y qué falta construir
 
 **Ya existe en `main`:**
-- Los datos de arriba (cuando se haga merge del PR 5).
+- Los datos de arriba.
 - El recorrido por video (`apps/plataforma/faena/recorrido/recorrido.py`). Toma un cuadro cada N segundos, asigna cada cuadro a una zona leyendo carteles QR, pide un inventario a un modelo de visión (simulado, Anthropic o Bedrock Nova Lite) y lo cruza con un `esperado.json`.
 - Detección local sin costo en `apps/vision` (Grounding DINO, SAM, YOLO y CLIP).
 - El registro auditable de cada paso del agente (`faena/eventos.py`).
 
-**En PR abiertos de Joaquín (3 y 4), sin merge todavía:**
-- Cámara del iPhone para el recorrido.
-- Análisis de fotos y video con Bedrock.
+- Cámara del iPhone para el recorrido ([`camara_iphone.md`](camara_iphone.md)) y análisis de fotos y video con Bedrock (`apps/vision/bedrock_real.py`), traídos por Joaquín.
 
 **Falta construir:**
 - Que el recorrido lea `gantt.csv` y `material_partida.csv` para armar lo esperado de cada día, en vez del `esperado.json` fijo.
