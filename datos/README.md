@@ -65,5 +65,22 @@ Comprobación: la suma de los capítulos da $288.933.514, igual a la promesa. De
 - El subcapítulo HERRRAMIENTAS dice `7.1` (igual que GASTOS FINANCIEROS); sus partidas son `7,10,1`, así que probablemente es 7.10.
 - No existe `7,3,1` ni `7.4`.
 
-## Vínculo material ↔ partida
-Pendiente: `materiales.csv` no trae la columna VG de las OC. Falta el listado de OC con esa columna para vincular cada material a su partida.
+## Vínculo material ↔ partida (`material_partida.csv`)
+
+Sale de la columna VG del listado de OC de Fernando: el VG de cada OC es el ítem de la partida. Una fila por material y OC, porque un material puede venir de varias OC.
+
+| Columna | Qué es |
+|---|---|
+| `codigo` | Material de `materiales.csv`. |
+| `oc` | Número de OC. |
+| `vg` | Columna VG tal cual. |
+| `item_partida` | Ítem de `partidas.csv`. Solo se llena si el VG es exactamente un ítem del presupuesto; si no, queda vacío. |
+| `cantidad` | Cantidad de esa OC. Las cantidades por material suman lo mismo que `materiales.csv`. |
+| `nota` | Por qué quedó sin vincular. |
+
+Resultado: 37 de los 49 materiales quedan vinculados completos; 1 queda parcial y 11 sin vínculo. No se eligió ninguna partida a mano.
+
+**Sin vincular (por resolver con Fernando):**
+- OC sin VG: M-017 (3033), M-025, M-026 y M-027 (3033), M-043 malla ACMA (2990), M-044 escalerilla (3022), M-045 cemento (3036), M-047 ladrillo (3038), M-049 Firetex (3178).
+- VG `2.61`, que no existe en el presupuesto (¿será 2,6,1?): M-023 y M-024 (OC 2906).
+- Parcial: M-014 base estabilizada. Las OC 2533 y 2878 dicen 2,1,3, pero la OC 3056 (292 m3) viene sin VG.
