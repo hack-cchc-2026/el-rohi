@@ -1,3 +1,4 @@
+import corinto
 import time,secrets,subprocess,ipaddress,re,tempfile,threading,json,sqlite3,io,os
 from pathlib import Path
 from urllib.parse import unquote
@@ -35,6 +36,11 @@ def start(base,addr,lock):
             for i,tr,name,n in c.execute('select frame,track,clase,unidades from ejemplos where id=?',(k,)):
                 for t in j['frames'][i]['items']:
                     if t['track']==tr:t.update(manual=name,n=n)
+        for i,frame in enumerate(j['frames']):
+            for t in frame['items']:
+                cache=ROOT/k/f"piezas-{i}-{t['track']}.json"
+                if cache.exists():
+                    t['piezas']=len(json.loads(cache.read_text())['figuras']) or None
         if j['video']:
             d=ROOT/k
             if (d/'aws.json').is_file():j['aws']=json.loads((d/'aws.json').read_text())
@@ -46,7 +52,7 @@ def start(base,addr,lock):
             return self.headers.get('Host')=='%s:%d'%self.server.server_address
         def do_GET(self):
             if not self.valid():return self.send_error(403)
-            if self.path=='/':return self.send(Path('plataforma.html').read_bytes(),'text/html; charset=utf-8')
+            if self.path in ('/','/camara'):return self.send(Path('plataforma.html').read_bytes(),'text/html; charset=utf-8')
             if self.server.server_address!=addr:return self.send_error(403)
             if self.path=='/laboratorio':self.path='/'
             elif self.path=='/qr' and link:return self.send(qr,'image/png')
@@ -66,7 +72,7 @@ def start(base,addr,lock):
                             jobs.append({x:j[x] for x in ['id','title','fecha','video']})
                     with sqlite3.connect('modelo/referencias/texturas.db') as c:
                         num=c.execute('select count(*) from fotos').fetchone()[0]
-                    return reply(dict(jobs=sorted(jobs,key=lambda x:-x['fecha']),link=link if local else '',refs=num,labels=len(catalog)))
+                    return reply(dict(materiales=corinto.catalogo(),jobs=sorted(jobs,key=lambda x:-x['fecha']),link=link if local else '',refs=num,labels=len(catalog)))
                 n=int(self.headers.get('Content-Length',0))
                 if self.path=='/v2/upload':
                     title=Path(unquote(self.headers.get('X-Name',''))).name[:200]
@@ -91,6 +97,21 @@ def start(base,addr,lock):
                 k=self.headers.get('X-Id','')
                 if not re.fullmatch('[0-9a-f]{64}',k) or (not local and k not in mobile):return self.send_error(403)
                 i=int(self.headers.get('X-Frame',0))
+                if self.path=='/v2/plan' and 0<n<200:
+                    obj=json.loads(self.rfile.read(n))
+                    return reply(corinto.plan(data(k),obj['fecha'],obj.get('semana')))
+                if self.path=='/v2/piezas' and i>=0 and 0<n<100:
+                    track=json.loads(self.rfile.read(n))['track']
+                    with lock:
+                        f=data(k)['frames'][i]
+                        t=next(x for x in f['items'] if x['track']==track)
+                        cache=ROOT/k/f"piezas-{i}-{t['track']}.json"
+                        if not cache.exists():
+                            res=corinto.piezas(ROOT/k/f'{i}.jpg',f,t)
+                            tmp=cache.with_suffix('.tmp')
+                            tmp.write_text(json.dumps(res))
+                            tmp.replace(cache)
+                        return reply(json.loads(cache.read_text()))
                 if self.path=='/v2/frame':return self.send((ROOT/k/f'{i}.jpg').read_bytes(),'image/jpeg')
                 if self.path=='/v2/aws':
                     if not local or self.headers.get('X-Name')!='autorizar-'+k or 'VISION_PY' not in os.environ:return self.send_error(403)
@@ -121,7 +142,7 @@ def start(base,addr,lock):
         ip=subprocess.check_output(['ipconfig','getifaddr','en0'],text=True).strip()
         if ipaddress.ip_address(ip).is_private:
             lan=ThreadingHTTPServer((ip,8877),Web)
-            link=f'http://{ip}:8877/'
+            link=f'http://{ip}:8877/camara'
             buf=io.BytesIO();qrcode.make(link+'#'+token).save(buf,format='PNG');qr=buf.getvalue()
             threading.Thread(target=lan.serve_forever,daemon=True).start()
     except (OSError,subprocess.CalledProcessError):pass

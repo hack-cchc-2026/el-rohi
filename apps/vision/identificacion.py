@@ -22,6 +22,10 @@ from pathlib import Path
 
 # nombre en el catálogo, código FAENA-DATASET, frases para DINO, frases para CLIP, umbral DINO
 VOCAB = [
+    ("Perfil de acero", "", ["stacked structural steel profiles"], ["stacked steel beams", "hollow steel sections"], .35),
+    ("Hormigón", "", ["fresh wet concrete"], ["freshly mixed wet concrete"], .4),
+    ("Plancha de acero", "", ["steel plates"], ["stacked flat steel plates"], .35),
+    ("Sacos de mortero", "", ["bags of grout"], ["bags labelled mortar or grout"], .35),
     ("Fierro", "ACE-BCO", ["bundle of steel rebar", "steel reinforcing bars"],
      ["a bundle of steel rebar", "stacked steel reinforcing bars", "ribbed iron rods tied together"], .30),
     ("Ladrillos", "ALB-LAD", ["stack of red clay bricks", "red bricks"],

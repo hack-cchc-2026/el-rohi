@@ -4,13 +4,26 @@
 @media(max-width:760px){.grid{grid-template-columns:1fr}nav button{padding:11px 7px;font-size:13px}.panel,article{padding:12px}header small{font-size:11px}.row{gap:6px}.row button{padding:10px}#items{max-height:none}}
 </style>
 <header><div><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#73e2c7" stroke-width="3"><path d="M2 11V2H11M21 2H30V11M30 21V30H21M11 30H2V21M10 24V9H23M10 16H20"/></svg><strong>FAENA <span>Vision</span></strong><small>● Local + AWS bajo autorización</small></div></header>
-<main><div id="suite" class="row" style="padding-top:16px" hidden><b>FAENA AI</b><a href="http://127.0.0.1:8874/">Obra y recorridos</a><a class="primary" href="/">Vision</a><a href="http://127.0.0.1:8876/">Dataset Studio</a></div><nav><button>01　Captura</button><button disabled>02　Detección</button><button disabled>03　Conteo</button></nav><div id=msg role=status></div>
+<main><div id="suite" class="row" style="padding-top:16px" hidden><b>FAENA AI</b><a href="http://127.0.0.1:8874/">Obra y recorridos</a><a class="primary" href="/">Vision</a><a href="http://127.0.0.1:8876/conteo">Conteo y validación</a></div><nav><button>01　Captura</button><button disabled>02　Detección</button><button disabled>03　Conteo</button></nav><div id=msg role=status></div>
 <section><h1>Nueva inspección</h1><p>Registra una zona de la obra para identificar materiales y revisar cantidades.</p>
-<div class=grid><article><div class=drop id=drop><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#007c71" stroke-width="2.5"><path d="M7 28V40H41V28M24 32V6M13 17L24 6L35 17"/></svg><h2>Arrastra fotos o videos aquí</h2><p>JPG, HEIC, PNG, WebP · MP4 y MOV hasta 350 MB · AWS hasta 15 min</p><label class=primary>Elegir archivos<input hidden multiple type=file accept="image/*,video/*"></label><label>Tomar foto<input hidden type=file accept="image/*" capture=environment></label></div><div id=stats style="margin-top:15px"></div></article><article id=phone hidden></article></div>
-<h2>Inspecciones recientes</h2><div id=cards></div></section>
+<div class=grid><article><div class=drop id=drop><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#007c71" stroke-width="2.5"><path d="M7 28V40H41V28M24 32V6M13 17L24 6L35 17"/></svg><h2>Arrastra fotos o videos aquí</h2><p>JPG, HEIC, PNG, WebP · MP4 y MOV hasta 350 MB · AWS hasta 15 min</p><label class=primary>Elegir archivos<input hidden multiple type=file accept="image/*,video/*"></label><label>Tomar foto<input hidden type=file accept="image/*" capture=environment></label><label>Grabar video<input hidden type=file accept="video/*" capture=environment></label></div><div id=stats style="margin-top:15px"></div></article><article id=phone hidden></article></div>
+<h2>Obra y recorridos · Corinto / Lote 2</h2><div id=cards></div></section>
 <section hidden><h1>Revisión visual</h1><p id=title2></p><article id=awsPanel hidden></article><article id=experiment hidden style="margin-bottom:14px"><button id=compare>Probar YOLO de bodega</button> <b id=totals></b><p id=warning style="margin:8px 0 0"></p></article><div class=grid><article><canvas id=cv></canvas><div class=row id=controls><button id=back>‹</button><button id=play>▶</button><input id=slider aria-label="Fotograma" type=range min=0 value=0><button id=next>›</button><button id=key>Vista clave</button></div><p id=stamp></p><small>Verde · Coincidencia o revisión manual　 Naranja · Revisar　 # · ID de seguimiento</small></article><article><div class=row><b id=visible></b><button class=primary onclick="tab(2)">Ver conteo →</button></div><p>Selecciona una detección para corregirla o descartarla.</p><div id=items></div></article></div><details id=old><summary>Referencia histórica de Claude y Bedrock</summary><div id=previous></div></details><a id=lab href="/laboratorio" target="_blank">Abrir laboratorio de segmentación</a></section>
-<section hidden><h1>Conteo por categoría</h1><p id=title3></p><article id=cloudSummary hidden><h2>Bedrock · Revisión de materiales</h2><table id=cloudTable></table><button onclick="csv(false,true)">Descargar CSV de AWS</button></article><article><div class=row><button class=primary onclick="csv(false)">↓ Descargar resumen CSV</button><button onclick="csv(true)">↓ Evidencia por fotograma</button></div><h2>Máximos simultáneos</h2><p>Cada columna muestra su propio máximo en una sola vista. Una caja puede representar una pila. Las unidades manuales corresponden solo a las cajas revisadas. No sumes columnas ni recorridos para calcular stock.</p><table id=summary></table></article></section>
+<section hidden><h1>Conteo y partidas</h1>
+<article><h2>Corinto · Lote 2</h2><div class=row>
+Fecha del recorrido (por defecto, fecha de análisis) <input type=date id=dia>
+<select id=periodo><option>Día</option><option>Plan semanal</option></select>
+<button id=demo>Ver semana de albañilería</button></div>
+<p id=rango></p><div style="overflow:auto"><table id=plan></table></div>
+<p>OC total por partida. No observado indica falta de evidencia en esta toma. El conteo usa la mejor zona visible sin sumar pasadas. Revisa las propuestas antes de confirmar.</p></article>
+<button id=contar class=primary>Contar zonas del recorrido</button><p id=estadoConteo></p><h2>Resumen de zonas</h2><p id=title3></p><article id=cloudSummary hidden><h2>Bedrock · Revisión de materiales</h2><table id=cloudTable></table><button onclick="csv(false,true)">Descargar CSV de AWS</button></article><article><div class=row><button class=primary onclick="csv(false)">↓ Descargar resumen CSV</button><button onclick="csv(true)">↓ Evidencia por fotograma</button></div><h2>Máximos simultáneos</h2><p>Cada columna muestra su propio máximo en una sola vista. Una caja puede representar una pila. Las unidades manuales corresponden solo a las cajas revisadas. No sumes columnas ni recorridos para calcular stock.</p><table id=summary></table></article></section>
 <footer><small>FAENA Vision　 /　 YOLOv10n · Grounding DINO · CLIP　 /　 Texturas CC0 de Poly Haven</small></footer></main>
+<dialog id="zona" style="width:min(94vw,760px);border:0;border-radius:16px;color:#102638">
+<div class=row><strong id=material></strong><button id=cerrar>Cerrar</button></div>
+<canvas id=zoom></canvas><p id=total></p>
+<select id=sku style="max-width:100%;padding:10px"></select>
+<button id=ajuste class=primary>Corregir o confirmar</button>
+</dialog>
 <script>
 const $=x=>document.getElementById(x),local=location.hostname==='127.0.0.1',buttons=[...document.querySelectorAll('nav button')]
 if(location.hash){sessionStorage.access=location.hash.slice(1);history.replaceState(null,'','/')}
@@ -28,7 +41,9 @@ buttons.forEach((b,i)=>b.onclick=()=>tab(i))
 function el(parent,tag,text){let node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
 async function list(){
  const d=await api('list')
- $('stats').textContent=d.labels+' etiquetas de contraste · '+d.refs+' texturas de referencia'
+ $('sku').replaceChildren(new Option('Conservar categoría visual',''))
+ for(const [codigo,nombre] of Object.entries(d.materiales))$('sku').add(new Option(codigo+' · '+nombre,codigo))
+ $('stats').textContent=Object.keys(d.materiales).length+' materiales de Corinto · '+d.labels+' etiquetas de contraste · '+d.refs+' texturas de referencia'
  if(d.link){$('phone').hidden=false;$('phone').innerHTML='<b>Captura desde tu celular</b><img src="/qr" alt="Acceso privado"><small>Escanea en la misma wifi de confianza. Acceso HTTP sin cifrar. No compartas el QR.</small>'}
  else $('drop').parentElement.style.gridColumn='1/-1'
  $('cards').replaceChildren()
@@ -59,6 +74,7 @@ async function openJob(id){
  $('totals').textContent=''
  $('warning').textContent=job.id.startsWith('09d0f302')?'Esta foto se usó para entrenar el piloto. Los resultados de la prueba quedan fuera del CSV.':'Modelo experimental entrenado con una sola escena. No se incorpora al CSV.'
  cloud();tab(1);show(Math.max(0,job.frames.findIndex(f=>f.clave)))
+ $('estadoConteo').textContent='';$('contar').click()
 }
 const cls=t=>t.manual||t.clase
 $('compare').onclick=()=>{
@@ -77,41 +93,130 @@ async function show(i){
  $('items').previousElementSibling.textContent=pilot?'Propuestas de prueba sin validar. El conteo y el CSV conservan el análisis general.':'Selecciona una detección para corregirla o descartarla.';$('items').replaceChildren();$('visible').textContent=f.items.filter(t=>t.n!==0).length+' zonas'
  const h=Math.max(15,im.width/42);c.font='bold '+h*.76+'px Arial';c.lineWidth=h/8
  for(let t of f.items){
- let [x,y,r,b]=t.caja,txt='#'+t.track+' '+cls(t)+(t.manual?' × '+t.n:''),ok=t.manual||t.acuerdo
+ let [x,y,r,b]=t.caja,txt='#'+t.track+' '+cls(t)+(t.manual?' × '+t.n:t.piezas?' ≈ '+t.piezas:''),ok=t.manual||t.acuerdo
  if(t.n!==0){
- c.fillStyle=c.strokeStyle=ok?'#007961':'#a74c04';c.strokeRect(x,y,r-x,b-y)
+ c.fillStyle=c.strokeStyle=({'Tablas':'#007961','Ladrillos':'#bd2638','Fierro':'#155ec6','Sacos de cemento':'#8d359e'})[t.clase]||'#a74c04';c.strokeRect(x,y,r-x,b-y)
  let w=c.measureText(txt).width+8,l=Math.min(x,im.width-w),top=Math.max(0,y-h)
  c.fillRect(l,top,w,h);c.fillStyle='white';c.fillText(txt,l+4,top+h*.79)}
  let btn=el($('items'),'button',txt);btn.className='det '+(ok?'ok':'')
  el(btn,'small',t.modelo+' · '+(t.dino||t.clase)+' '+Math.round(t.puntaje*100)+'% · CLIP '+t.clip+(t.arbitro!==undefined?' · Nova '+(t.arbitro||'no sabe'):''))
  el(btn,'small',t.manual?(t.n?'Manual':'Descartada'):t.estado_id==='confirmado'?'Confirmado (DINO y CLIP)':t.estado_id==='confirmado_arbitro'?'Confirmado por árbitro (2 de 3)':ok?'Coincidencia provisional':'Por revisar')
  if(t.unidades&&!t.manual)el(btn,'small','≈ '+t.unidades.estimado+' unidades (rango '+t.unidades.minimo+'–'+t.unidades.maximo+', estimado por IA, sin validar)')
+ if(t.studio)el(btn,'small','Referencia cercana · '+t.studio+' · Similitud '+t.similitud)
  if(t.superficie)btn.title='Textura cercana · '+t.superficie+' / '+t.ref
  if(pilot){btn.disabled=true;continue}
- btn.onclick=async()=>{stop();let name=prompt('Categoría de esta zona',cls(t));if(!name)return
- let n=prompt('Unidades visibles en esta vista. Escribe 0 para descartar.',t.n??1);if(n===null)return
+ btn.onclick=()=>abrir(t,im,async()=>{
+ let name=$('sku').value||prompt('Categoría de esta zona',cls(t));if(!name)return
+ let n=prompt('Unidades visibles en esta vista. Escribe 0 para descartar.',t.n??t.piezas??"");if(n===null)return
  if(!/^\d{1,4}$/.test(n))return alert('Cantidad entera entre 0 y 9999')
- try{job=await api('edit',job.id,index,JSON.stringify({name,n,track:t.track}));show(index)}catch(e){fail(e)}}
+ try{job=await api('edit',job.id,index,JSON.stringify({name,n,track:t.track}));$('zona').close();show(index)}catch(e){fail(e)}})
+ }
+ cv.onclick=e=>{
+  if(pilot)return
+  const r=cv.getBoundingClientRect(),scale=Math.min(r.width/im.width,r.height/im.height)
+  const x=(e.clientX-r.left-r.width/2)/scale+im.width/2,y=(e.clientY-r.top-r.height/2)/scale+im.height/2
+  const area=([a,b,c,d])=>(c-a)*(d-b)
+  const hit=f.items.map((t,j)=>({...t,j})).filter(({caja:[a,b,c,d],n})=>n!==0&&x>=a&&x<=c&&y>=b&&y<=d).sort((a,b)=>area(a.caja)-area(b.caja))[0]
+  if(hit)$('items').children[hit.j].click()
  }
 }
 $('slider').oninput=e=>{stop();show(+e.target.value)}
 $('back').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1)
 $('key').onclick=()=>{stop();let i=job.frames.findIndex((f,j)=>f.clave&&j>index);show(i<0?job.frames.findIndex(f=>f.clave):i)}
 $('play').onclick=()=>{if(timer)return stop();$('play').textContent='Ⅱ';if(index===job.frames.length-1)show(0);timer=setInterval(()=>index===job.frames.length-1?stop():show(index+1),550)}
+let consulta=0
+$('cerrar').onclick=()=>$('zona').close()
+async function abrir(t,im,editar){
+ stop()
+ const token=++consulta,cv=$('zoom'),ctx=cv.getContext('2d')
+ $('material').textContent=cls(t)+' · '+job.frames[index].t+' s'
+ $('sku').value=t.manual?.startsWith('M-')?t.manual:''
+ $('ajuste').onclick=editar
+ $('total').textContent='Buscando piezas visibles en esta zona…'
+ $('zona').showModal()
+ function pintar([x,y,r,b],figuras){
+  const scale=900/(r-x)
+  cv.width=900;cv.height=(b-y)*scale
+  ctx.drawImage(im,x,y,r-x,b-y,0,0,900,cv.height)
+  ctx.font='bold 20px Arial';ctx.textAlign='center';ctx.lineWidth=3
+  figuras.forEach((p,j)=>{
+   ctx.beginPath();let a=0,b=0
+   for(const [u,v] of p){ctx.lineTo(u*scale,v*scale);a+=u;b+=v}
+   ctx.closePath();ctx.strokeStyle='#36ff85';ctx.stroke()
+   a*=scale/p.length;b*=scale/p.length
+   ctx.fillStyle='#10382d';ctx.fillRect(a-16,b-13,32,26)
+   ctx.fillStyle='white';ctx.fillText(j+1,a,b+7)
+  })
+ }
+ pintar(t.caja,[])
+ try{
+  const d=await api('piezas',job.id,index,JSON.stringify({track:t.track}))
+  if(token!==consulta)return
+  pintar(d.zona,d.figuras);t.piezas=d.figuras.length||null
+  $('total').textContent=(t.piezas?'Propuesta · '+t.piezas+(t.clase==='Fierro'?' paquetes':' unidades visibles'):'Sin conteo automático fiable')+(t.manual?' · Registro manual '+t.n:'')+' · Verifica el material y elige el código si es identificable.'
+ }catch(e){if(token===consulta)$('total').textContent='Conteo automático no disponible. Puedes registrar las unidades visibles.'}
+}
+$('contar').onclick=async()=>{
+ const actual=job, zonas=new Map()
+ actual.frames.forEach((f,i)=>f.items.forEach(t=>{
+  if(t.manual||t.piezas||!['Tablas','Ladrillos','Sacos de cemento','Sacos de mortero','Fierro','Bloques de hormigón','Perfil de acero','Plancha OSB / terciado'].includes(t.clase))return
+  if(!zonas.has(t.track)||zonas.get(t.track).t.puntaje<t.puntaje)zonas.set(t.track,{t,i})
+ }))
+ $('contar').disabled=true
+ let n=0
+ try{
+  for(const {t,i} of zonas.values()){
+   if(job!==actual)return
+   $('estadoConteo').textContent='Analizando zona '+(++n)+' de '+zonas.size
+   const d=await api('piezas',actual.id,i,JSON.stringify({track:t.track}))
+   t.piezas=d.figuras.length||null
+  }
+  if(job===actual&&n){
+   $('estadoConteo').textContent=n+' zonas procesadas · Revisa las marcas en Detección'
+   if(!document.querySelectorAll('section')[2].hidden)report()
+   else if(!timer)show(index)
+  }
+ }catch(e){$('estadoConteo').textContent=e.message}
+ finally{$('contar').disabled=false}
+}
+let solicitud=0
+async function plan(){
+ const id=++solicitud
+ $('plan').replaceChildren()
+ if(!$('dia').value)return
+ const d=await api('plan',job.id,0,JSON.stringify({fecha:$('dia').value,semana:$('periodo').selectedIndex===1}))
+ if(id!==solicitud)return
+ $('rango').textContent='Gantt propuesta · '+d.inicio+' — '+d.fin+(d.filas.length?'':' · Sin partidas activas')
+ const head=el($('plan'),'tr','')
+ for(const h of ['Partida','Material','Detectado','Visible','Esperado OC','Evidencia'])el(head,'th',h)
+ for(const f of d.filas){
+  const tr=el($('plan'),'tr','')
+  for(const v of [f.partida,f.material,f.estado,f.cantidad==null?'—':f.cantidad+' '+f.unidad,f.oc?f.esperado+' '+f.unidad+' · '+f.oc:'—'])el(tr,'td',v??'—')
+  const td=el(tr,'td','')
+  if(f.frame!=null)el(td,'button','Ver '+job.frames[f.frame].t+' s').onclick=()=>{pilot=false;tab(1);show(f.frame)}
+ }
+}
+$('dia').onchange=$('periodo').onchange=()=>plan().catch(fail)
+$('demo').onclick=()=>{$('dia').value='2027-03-22';$('periodo').selectedIndex=1;plan().catch(fail)}
 function report(){
+ if($('dia').dataset.job!==job.id){
+  $('dia').dataset.job=job.id
+  $('dia').value=new Date(job.fecha*1000).toLocaleDateString('sv-SE',{timeZone:'America/Santiago'})
+ }
+ plan().catch(fail)
  cloudReport()
  let peaks=new Map();detail=[['segundo','id','categoria','estado','unidades_manuales','detector','etiqueta_original','puntaje','clip','x1','y1','x2','y2']]
  for(let f of job.frames){
  let frame=new Map()
  for(let t of f.items){
- let k=cls(t),a=frame.get(k)||[0,0,0]
+ let k=cls(t),a=frame.get(k)||[0,0,0,0];if(!t.manual&&t.piezas)a[3]=Math.max(a[3],t.piezas)
  if(t.manual)a[0]+=t.n;else a[t.acuerdo?1:2]++
  if(t.n!==0)frame.set(k,a)
  detail.push([f.t,t.track,k,t.manual?(t.n?'manual':'descartada'):t.acuerdo?'coincidencia':'revisar',t.n??'',t.modelo,t.clase,t.puntaje,t.clip,...t.caja])
  }
  frame.forEach((a,k)=>peaks.set(k,a.map((n,i)=>Math.max(n,peaks.get(k)?.[i]||0))))
  }
- rows=[['Categoría','Unidades manuales','Zonas coincidentes','Zonas por revisar'],...[...peaks].sort().map(([k,a])=>[k,...a])]
+ rows=[['Categoría','Unidades manuales','Zonas coincidentes','Zonas por revisar','Propuesta máxima por zona'],...[...peaks].sort().map(([k,a])=>[k,...a.slice(0,3),a[3]||'—'])]
  $('summary').replaceChildren();rows.forEach((row,i)=>{let tr=el($('summary'),'tr','');row.forEach(x=>el(tr,i?'td':'th',x))})
 }
 function csv(full,aws=false){
@@ -135,7 +240,7 @@ function cloud(){
   if(local){
    const b=el(panel,'button','Autorizar este video en AWS')
    b.onclick=async()=>{
-    if(!confirm('¿Enviar este video real y hasta 12 fotogramas a Bedrock en us-east-2? Esta prueba consume saldo. Máximo 15 minutos.'))return
+    if(!confirm('¿Enviar este video real y hasta 12 fotogramas con hasta 4 referencias validadas de Studio por control y nombres del catálogo a Bedrock en us-east-2? Esta prueba consume saldo. Máximo 15 minutos.'))return
     b.disabled=true
     try{const j=await api('aws',k,0,null,'autorizar-'+k);if(job.id===k){job=j;cloud()}}catch(e){b.disabled=false;fail(e)}
    }

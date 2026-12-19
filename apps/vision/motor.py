@@ -94,7 +94,7 @@ def keyframes(d,frames,progress=print):
             gray=cv2.imread(str(d/frames[i]['file']),0)
             return cv2.Laplacian(gray,cv2.CV_32F).var()
         i=int(max(group,key=quality))
-        path=d/f'dino-v2-{i}.json'
+        path=d/f'dino-corinto-{i}.json'
         if not path.exists():
             progress(f'Grounding DINO · segundo {frames[i]["t"]}')
             im=Image.open(d/frames[i]['file']).convert('RGB')
