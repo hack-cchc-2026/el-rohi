@@ -35,18 +35,21 @@ ANTHROPIC_API_KEY = _get("ANTHROPIC_API_KEY", "")
 IA_PROVEEDOR = _get("FAENA_IA_PROVEEDOR", "anthropic").lower()
 LLM_MODELO = _get("FAENA_LLM_MODEL", "claude-sonnet-5-5")
 VISION_MODELO = _get("FAENA_VISION_MODEL", "claude-haiku-5-5")
-VISION_PROVEEDOR = _get("FAENA_VISION_PROVEEDOR", "mock").lower()  # mock | anthropic | bedrock
+VISION_PROVEEDOR = _get("FAENA_VISION_PROVEEDOR", "bedrock").lower()  # bedrock (por defecto) | anthropic | mock (sin IA)
 # Visión con Amazon Bedrock (Converse API). Usa las claves AWS de este .env o, si faltan, el perfil de AWS CLI
 # (AWS_PROFILE, por ejemplo "faena"). El usuario o rol necesita el permiso bedrock:InvokeModel sobre el modelo.
 BEDROCK_REGION = _get("FAENA_BEDROCK_REGION", "us-east-2")
 BEDROCK_MODELO = _get("FAENA_BEDROCK_MODEL", "amazon.nova-lite-v1:0")
+# Sin claves ni perfil en el entorno, Bedrock usa el perfil "faena" de AWS CLI (el mismo de apps/vision/bedrock_real.py).
+if VISION_PROVEEDOR == "bedrock" and not (os.environ.get("AWS_PROFILE") or os.environ.get("AWS_ACCESS_KEY_ID")):
+    os.environ["AWS_PROFILE"] = "faena"
 BEDROCK_LLM_MODELO = _get("FAENA_BEDROCK_LLM_MODEL", "") or BEDROCK_MODELO
 # Control de gasto de la visión: fotos que se envían a la IA por zona y por recorrido, y su tamaño (lado mayor, px).
 VISION_FOTOS_ZONA = int(_get("FAENA_VISION_FOTOS_ZONA", "8"))
 VISION_FOTOS_RECORRIDO = int(_get("FAENA_VISION_FOTOS_RECORRIDO", "60"))
 VISION_LADO = int(_get("FAENA_VISION_LADO", "768"))
-# Tope mensual de gasto en IA (US$). 0 = sin tope. Al alcanzarlo, la IA se detiene y FAENA avisa.
-IA_TOPE_MES_USD = float(_get("FAENA_IA_TOPE_MES_USD", "0"))
+# Tope mensual de gasto en IA (US$), 20 por defecto. 0 = sin tope (no recomendado). Al alcanzarlo, la IA se detiene y FAENA avisa.
+IA_TOPE_MES_USD = float(_get("FAENA_IA_TOPE_MES_USD", "20"))
 # Tipo de cambio que se usa solo para mostrar el gasto en pesos (referencial, se ajusta en .env).
 USD_CLP = float(_get("FAENA_USD_CLP", "950"))
 

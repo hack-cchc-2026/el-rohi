@@ -27,6 +27,7 @@ from . import nube, uso_ia
 from .recorrido_svc import CARPETA, SESIONES_VIVO, SesionVivo, analizar_video, zonas_obra, _motor
 from . import inventario_video as INV
 from . import acceso_movil
+from . import agente_recorrido as AR
 
 WEB = config.RAIZ / "web"
 db = DB(config.DB_PATH)
@@ -347,6 +348,63 @@ async def subir_recorrido(req: Request):
     return ok(res)
 
 
+# ------------------------------------------------------------------------------------------ agente del recorrido
+async def agente_pagina(_):
+    return FileResponse(WEB / "agente.html")
+
+
+async def agente_subir(req: Request):
+    form = await req.form()
+    archivo = form.get("video")
+    fecha = str(form.get("fecha") or "")
+    modo = "secuencia" if form.get("modo") == "secuencia" else "agente"
+    if archivo is None:
+        return ok({"error": "Falta el video"}, 400)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
+        return ok({"error": "Falta la fecha del recorrido (AAAA-MM-DD)"}, 400)
+    rid = f"AR-{uuid.uuid4().hex[:8]}"
+    carpeta = AR.CARPETA / rid
+    carpeta.mkdir(parents=True, exist_ok=True)
+    ext = (archivo.filename or "video.mp4").rsplit(".", 1)[-1].lower()
+    ruta = carpeta / f"video.{ext if ext in ('mp4', 'mov', 'm4v', 'webm') else 'mp4'}"
+    escrito = 0
+    with ruta.open("wb") as destino:
+        while bloque := await archivo.read(8 * 1024 * 1024):
+            escrito += len(bloque)
+            if escrito > 2 * 1024 ** 3:
+                break
+            destino.write(bloque)
+    if escrito > 2 * 1024 ** 3:
+        shutil.rmtree(carpeta, ignore_errors=True)
+        return ok({"error": "El video pesa más de 2 GB."}, 413)
+    if uso_ia.tope_alcanzado(db):
+        return ok({"error": uso_ia.MENSAJE_TOPE}, 402)
+    try:
+        rec = AR.iniciar(db, ruta, fecha, modo=modo, rid=rid)
+    except Exception as e:
+        return ok({"error": f"No se pudo conectar con Bedrock: {str(e)[:200]}"}, 502)
+    return ok({"id": rec.id})
+
+
+async def agente_estado(req: Request):
+    d = AR.cargar(req.path_params["rid"])
+    return ok(d) if d else ok({"error": "No existe ese recorrido"}, 404)
+
+
+async def agente_lista(_):
+    return ok({"recorridos": AR.listar(), "gasto_ia": uso_ia.resumen_mes(db),
+               "modelos": {"agente": AR.MODELO_AGENTE, "vision": AR.MODELO_VISION, "verificacion": AR.MODELO_VERIFICA},
+               "tope_recorrido_usd": AR.MAX_USD_RECORRIDO})
+
+
+async def agente_foto(req: Request):
+    rid, i = req.path_params["rid"], req.path_params["i"]
+    if AR.cargar(rid) is None:
+        return ok({"error": "No existe"}, 404)
+    ruta = AR.CARPETA / rid / "fotos" / f"{i}.jpg"
+    return FileResponse(ruta, media_type="image/jpeg") if ruta.is_file() else ok({"error": "No existe"}, 404)
+
+
 # ------------------------------------------------------------------------------------------ inventario por video
 async def inventario_pagina(_):
     return FileResponse(WEB / "inventario.html")
@@ -547,6 +605,9 @@ async def ciclo_vida(_app):
 rutas = [
     Route("/", inventario_pagina), Route("/inventario", inventario_pagina), Route("/panel", inicio), Route("/captura", captura), Route("/camara", camara),
     Route("/api/acceso-movil", acceso_movil_api),
+    Route("/agente", agente_pagina), Route("/api/agente", agente_lista),
+    Route("/api/agente/recorrido", agente_subir, methods=["POST"]),
+    Route("/api/agente/recorrido/{rid}", agente_estado), Route("/api/agente/recorrido/{rid}/foto/{i:int}", agente_foto),
     Route("/api/inventario", inventario_lista), Route("/api/inventario/video", inventario_subir, methods=["POST"]),
     Route("/api/inventario/borrar-todo", inventario_eliminar_todos, methods=["POST"]),
     Route("/api/inventario-papelera", inventario_papelera),
