@@ -21,6 +21,9 @@ def session(path):
     opts.intra_op_num_threads=3
     return ort.InferenceSession('modelo/'+path+'.onnx',opts,providers=['CPUExecutionProvider'])
 labels='Persona|Bicicleta|Auto|Moto|Avión|Bus|Tren|Camión|Bote|Semáforo|Grifo|Señal|Parquímetro|Banco|Ave|Gato|Perro|Caballo|Oveja|Vaca|Elefante|Oso|Cebra|Jirafa|Mochila|Paraguas|Bolso|Corbata|Maleta|Disco|Esquís|Tabla de nieve|Pelota|Cometa|Bate|Guante|Patineta|Tabla de surf|Raqueta|Botella|Copa|Taza|Tenedor|Cuchillo|Cuchara|Tazón|Plátano|Manzana|Sándwich|Naranja|Brócoli|Zanahoria|Hot dog|Pizza|Dona|Torta|Silla|Sofá|Maceta|Cama|Mesa|Inodoro|Pantalla|Notebook|Mouse|Control remoto|Teclado|Celular|Microondas|Horno|Tostador|Lavamanos|Refrigerador|Libro|Reloj|Florero|Tijeras|Peluche|Secador|Cepillo'.split('|')
+# YOLO viene entrenado en COCO (maletas, animales, comida…): en obra solo sirven estas clases. El resto ensuciaba el
+# inventario (sacos marcados como "Maleta").
+YOLO_UTILES={'Persona','Bicicleta','Auto','Moto','Camión','Bus','Silla','Mesa'}
 def yolo(im):
     h,w=im.shape[:2]; k=640/max(h,w); W,H=round(w*k),round(h*k)
     x,y=(640-W)//2,(640-H)//2
@@ -31,7 +34,7 @@ def yolo(im):
     for *p,s,c in out:
         if s<.32:continue
         box=np.clip((np.array(p)-[x,y,x,y])/k,0,[w,h,w,h]).round().astype(int).tolist()
-        if min(box[2]-box[0],box[3]-box[1])>=9:items.append(dict(clase=labels[int(c)],puntaje=round(float(s),3),caja=box,modelo='YOLO'))
+        if labels[int(c)] in YOLO_UTILES and min(box[2]-box[0],box[3]-box[1])>=9:items.append(dict(clase=labels[int(c)],puntaje=round(float(s),3),caja=box,modelo='YOLO'))
     return items
 
 def extract(src,d,video=True,progress=print):
@@ -80,20 +83,22 @@ def sources():
 
 def keyframes(d,frames,progress=print):
     from detector import detectar
-    from materiales import CLASES
-    extra=[('Andamio','scaffolding'),('Alzaprima','shoring prop'),('Carretilla','wheelbarrow'),('Escalera','ladder'),('Casco','hard hat'),('Taladro','drill'),('Pala','shovel'),('Cono','traffic cone'),('Pallet','wooden pallet'),('Excavadora','excavator'),('Betonera','concrete mixer'),('Cable','cable reel'),('Balde','plastic bucket'),('Caja','cardboard box'),('Bidón','plastic jerrycan'),('Perfil','metal beam'),('Bandeja','cable tray'),('Puerta','door'),('Ventana','window'),('Extintor','fire extinguisher'),('Silla','office chair'),('Mesa','desk'),('Pantalla','computer monitor'),('Lavamanos','bathroom sink'),('Inodoro','toilet')]
-    classes=CLASES+[(n,l,'') for n,l in extra]
+    from identificacion import clases_dino,fusionar
+    classes=clases_dino()          # solo materiales de obra, en inglés, con sinónimos por clase
+    rapido=len(frames)>1           # una foto se analiza a resolución completa
+    for f in frames:               # frames.json de análisis antiguos puede traer clases COCO que no sirven en obra
+        f['items']=[t for t in f['items'] if t.get('modelo')!='YOLO' or t['clase'] in YOLO_UTILES]
     # Fotograma más nítido en cada intervalo, hasta 12 intervalos.
     for group in np.array_split(np.arange(len(frames)),min(12,math.ceil(len(frames)/16))):
         def quality(i):
             gray=cv2.imread(str(d/frames[i]['file']),0)
             return cv2.Laplacian(gray,cv2.CV_32F).var()
         i=int(max(group,key=quality))
-        path=d/f'dino{i}.json'
+        path=d/f'dino-v2-{i}.json'
         if not path.exists():
             progress(f'Grounding DINO · segundo {frames[i]["t"]}')
             im=Image.open(d/frames[i]['file']).convert('RGB')
-            det=detectar(im,.30,classes,True)
+            det=fusionar(detectar(im,.20,classes,rapido))
             write(path,[dict(t,modelo='DINO') for t in det[:35]])
         frames[i]['clave']=True
         frames[i]['items']+=json.loads(path.read_text())
