@@ -108,3 +108,16 @@ def test_analizar_verifica_y_descarta_lo_no_confirmado(db, tmp_path, monkeypatch
     assert bano["descartados"] == [{"tipo": "inodoro", "cantidad": 1, "motivo": "no confirmado en la verificación"}]
     assert "NUNCA deduzcas objetos por el tipo de sala" in motor.textos[1]
     assert inv["gasto"]["llamadas"] == 3
+
+
+def test_si_la_vision_falla_en_todas_las_fotos_avisa_en_vez_de_inventario_vacio(db, tmp_path, monkeypatch):
+    monkeypatch.setattr(INV, "CARPETA", tmp_path / "inv")
+    fotos = [np.zeros((40, 60, 3), dtype=np.uint8) for _ in range(3)]
+    monkeypatch.setattr(INV, "extraer_fotos", lambda ruta: (fotos, 3.0, [0.0, 1.0, 2.0]))
+
+    class SinAcceso(MotorVisionFalso):
+        def consultar(self, imagenes, texto, max_tokens=2000):
+            raise RuntimeError("Model use case details have not been submitted")
+
+    with pytest.raises(RuntimeError, match="no respondió en ninguna foto.*use case"):
+        INV.analizar(db, SinAcceso(), tmp_path / "v.mov", "x", "INV-x")

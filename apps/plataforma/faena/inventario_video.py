@@ -345,6 +345,7 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
     carteles: list[str | None] = [None] * len(fotos)
     fallidas: list[float] = []
     letreros_ignorados: list[dict] = []
+    primer_error: list[str] = [""]
 
     def leer(ini: int, fin: int, intento: int = 0) -> None:
         """Lee los carteles de fotos[ini:fin]. Si la respuesta sale cortada o falla, reintenta en dos mitades;
@@ -352,7 +353,8 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
         tanda = fotos[ini:fin]
         try:
             res = motor.consultar(tanda, PROMPT_CARTELES.format(n=len(tanda)), max_tokens=TOKENS_CARTELES)
-        except Exception:
+        except Exception as e:
+            primer_error[0] = primer_error[0] or str(e)[:200]
             if intento == 0 and len(tanda) > 1:
                 medio = ini + len(tanda) // 2
                 leer(ini, medio, 1)
@@ -377,6 +379,9 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
 
     for ini in range(0, len(fotos), MAX_FOTOS_CARTELES):
         leer(ini, min(ini + MAX_FOTOS_CARTELES, len(fotos)))
+    if fotos and len(fallidas) == len(fotos):
+        gasto.cerrar()
+        raise RuntimeError(f"El modelo de visión no respondió en ninguna foto ({primer_error[0] or 'sin detalle'}).")
     zonas = asignar_zonas(carteles)
 
     # 2. Conteo por sala
