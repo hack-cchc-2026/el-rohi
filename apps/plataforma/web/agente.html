@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FAENA Agente">
+<meta name="theme-color" content="#12263a">
+<title>FAENA · Agente del recorrido</title>
+<style>
+  :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
+    --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--gris); color: var(--texto); }
+  header { background: var(--azul); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; display: flex; gap: 12px; align-items: center; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 21px; flex: none; }
+  header h1 { font-size: 18px; margin: 0; } header .sub { font-size: 13px; opacity: .8; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; }
+  h2 { font-size: 17px; margin: 0 0 10px; } h3 { font-size: 15px; margin: 14px 0 6px; }
+  .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .grande { flex: 1 1 220px; min-height: 64px; border: 0; border-radius: 14px; font-size: 18px; font-weight: 800; cursor: pointer; padding: 12px; }
+  .grabar { background: var(--naranja); color: #fff; } .galeria { background: var(--gris-2); color: var(--texto); }
+  .bloqueado { opacity: .45; pointer-events: none; }
+  label { font-size: 13px; color: var(--suave); display: block; margin-bottom: 4px; }
+  input[type=date], select { border: 1px solid var(--gris-2); border-radius: 10px; padding: 10px; font-size: 16px; }
+  .barra { height: 8px; background: var(--gris-2); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .barra div { height: 100%; width: 0; background: var(--naranja); transition: width .2s; }
+  .suave { color: var(--suave); font-size: 13px; }
+  ol.pasos { padding-left: 0; list-style: none; margin: 0; display: grid; gap: 8px; }
+  ol.pasos li { border-left: 4px solid var(--gris-2); padding: 6px 10px; background: var(--gris); border-radius: 0 10px 10px 0; }
+  ol.pasos li.ok { border-color: var(--verde); } ol.pasos li.error { border-color: var(--rojo); }
+  ol.pasos li.corriendo { border-color: var(--naranja); animation: lat 1s infinite alternate; }
+  @keyframes lat { to { background: #fff3ea; } }
+  .h { font-weight: 700; } .por { font-size: 13px; color: var(--suave); font-style: italic; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
+  th { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .esta { background: #e3f5ea; color: var(--verde); } .revisar { background: #fff4d6; color: var(--ambar); }
+  .no { background: #eceff2; color: var(--suave); }
+  img.mini { width: 84px; height: 60px; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
+  .partida { background: var(--azul); color: #fff; font-weight: 700; }
+  .resumen { display: flex; gap: 10px; flex-wrap: wrap; }
+  .resumen div { flex: 1 1 120px; background: var(--gris); border-radius: 12px; padding: 10px; text-align: center; }
+  .resumen b { display: block; font-size: 26px; }
+  .explica { white-space: pre-wrap; line-height: 1.45; }
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; place-items: center; z-index: 9; }
+  #zoom img { max-width: 96vw; max-height: 86vh; border-radius: 8px; } #zoom p { color: #fff; text-align: center; }
+  .error { color: var(--rojo); font-weight: 700; }
+  a { color: var(--azul); }
+</style>
+</head>
+<body>
+<header><div class="logo">F</div><div><h1>Agente del recorrido</h1><div class="sub">Obra Corinto · materiales por partida</div></div></header>
+<main>
+  <section class="card">
+    <h2>1. Grabar el recorrido</h2>
+    <div class="fila" style="margin-bottom:12px">
+      <div><label for="fecha">Fecha del recorrido</label><input type="date" id="fecha"></div>
+      <div><label for="modo">Quién decide los pasos</label>
+        <select id="modo"><option value="agente">Agente IA (planifica)</option><option value="secuencia">Secuencia fija (respaldo, sin planificador)</option></select></div>
+    </div>
+    <div class="suave" id="notaFecha"></div>
+    <div class="fila" style="margin-top:10px">
+      <button class="grande grabar" id="btnGrabar">🎥 Grabar recorrido</button>
+      <button class="grande galeria" id="btnGaleria">🖼 Elegir video</button>
+    </div>
+    <input type="file" id="camara" accept="video/*" capture="environment" hidden>
+    <input type="file" id="archivo" accept="video/*" hidden>
+    <div class="barra" id="barra" hidden><div></div></div>
+    <p class="suave" id="estadoSubida"></p>
+  </section>
+
+  <section class="card" id="cardPasos" hidden>
+    <h2>2. El agente trabajando</h2>
+    <p class="suave" id="infoModelos"></p>
+    <ol class="pasos" id="pasos"></ol>
+    <p id="estadoAgente" class="suave"></p>
+  </section>
+
+  <section class="card" id="cardResultado" hidden>
+    <h2>3. Resultado por partida</h2>
+    <p class="suave" id="semana"></p>
+    <div class="resumen" id="resumen"></div>
+    <h3>Lo que dice el agente</h3>
+    <div class="explica" id="explicacion"></div>
+    <h3>Detalle</h3>
+    <div style="overflow-x:auto"><table id="tabla"></table></div>
+    <h3>Visto, pero no planificado esta semana</h3>
+    <div style="overflow-x:auto"><table id="fuera"></table></div>
+    <p class="suave">«No observado» quiere decir que no apareció en el video, no que falte en la obra. Las cantidades son
+      lo que se ve en una sola foto (no se suman tomas repetidas) y son estimaciones del modelo, no un conteo verificado.</p>
+  </section>
+
+  <section class="card">
+    <h2>Recorridos anteriores</h2>
+    <p class="suave" id="gasto"></p>
+    <div id="lista" class="suave">Cargando…</div>
+  </section>
+</main>
+<div id="zoom" onclick="this.style.display='none'"><div><img id="zoomImg" alt=""><p id="zoomTxt"></p></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dmy = iso => iso ? iso.slice(0,10).split('-').reverse().join('/') : '';
+const num = n => n == null ? '—' : Number(n).toLocaleString('es-CL');
+const NOMBRES = {ver_plan: 'Revisar la carta Gantt de la semana', preparar_fotogramas: 'Sacar fotos del video',
+  analizar_fotogramas: 'Mirar las fotos', verificar_material: 'Segunda opinión', informe_final: 'Armar el resultado por partida'};
+const INICIO_OBRA = '2027-01-04', FIN_OBRA = '2027-07-01';
+let actual = null, timer = null;
+
+(function fechaInicial() {
+  const hoy = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Santiago'});
+  const dentro = hoy >= INICIO_OBRA && hoy <= FIN_OBRA;
+  $('fecha').value = dentro ? hoy : '2027-03-22';
+  $('fecha').min = INICIO_OBRA; $('fecha').max = FIN_OBRA;
+  $('notaFecha').textContent = dentro ? '' : `La carta Gantt va del ${dmy(INICIO_OBRA)} al ${dmy(FIN_OBRA)}: elige la semana que quieres revisar.`;
+})();
+
+$('btnGrabar').onclick = () => $('camara').click();
+$('btnGaleria').onclick = () => $('archivo').click();
+$('camara').onchange = e => subir(e.target.files[0]);
+$('archivo').onchange = e => subir(e.target.files[0]);
+
+function subir(f) {
+  if (!f) return;
+  const fd = new FormData(); fd.append('video', f); fd.append('fecha', $('fecha').value); fd.append('modo', $('modo').value);
+  const x = new XMLHttpRequest();
+  document.querySelectorAll('.grande').forEach(b => b.classList.add('bloqueado'));
+  $('barra').hidden = false; $('estadoSubida').textContent = 'Subiendo el video…';
+  x.upload.onprogress = e => { if (e.lengthComputable) $('barra').firstElementChild.style.width = (100 * e.loaded / e.total) + '%'; };
+  x.onload = () => {
+    document.querySelectorAll('.grande').forEach(b => b.classList.remove('bloqueado'));
+    let r = {}; try { r = JSON.parse(x.responseText); } catch (_) {}
+    if (x.status !== 200) { $('estadoSubida').innerHTML = `<span class="error">${esc(r.error || 'No se pudo subir')}</span>`; return; }
+    $('estadoSubida').textContent = 'Video recibido. El agente empezó a trabajar.';
+    abrir(r.id);
+  };
+  x.onerror = () => { $('estadoSubida').innerHTML = '<span class="error">Se cortó la conexión</span>';
+    document.querySelectorAll('.grande').forEach(b => b.classList.remove('bloqueado')); };
+  x.open('POST', '/api/agente/recorrido'); x.send(fd);
+}
+
+function abrir(id) {
+  actual = id; clearTimeout(timer); $('cardPasos').hidden = false; $('cardResultado').hidden = true;
+  $('pasos').innerHTML = ''; consultar();
+}
+
+async function consultar() {
+  const r = await fetch('/api/agente/recorrido/' + actual).then(r => r.json()).catch(() => null);
+  if (!r || r.error) { $('estadoAgente').textContent = r ? r.error : 'Sin conexión'; return; }
+  pintar(r);
+  if (r.estado === 'trabajando') timer = setTimeout(consultar, 1500); else cargarLista();
+}
+
+function pintar(r) {
+  const m = r.modelos || {};
+  $('infoModelos').textContent = (r.modo === 'agente' ? `Planifica: ${m.agente}` : 'Secuencia fija (sin LLM planificador)')
+    + ` · Visión: ${m.vision} · Segunda opinión: ${m.verificacion} · Amazon Bedrock`;
+  $('pasos').innerHTML = r.pasos.map(p => `<li class="${esc(p.estado)}">
+      <div class="h">${p.n}. ${esc(NOMBRES[p.herramienta] || p.herramienta)}
+        ${p.herramienta === 'verificar_material' ? `<span class="suave">· foto ${esc(p.entrada.indice)}, ${esc(p.entrada.familia)}</span>` : ''}</div>
+      ${p.justificacion && r.modo === 'agente' ? `<div class="por">${esc(p.justificacion)}</div>` : ''}
+      <div class="suave">${esc(p.salida || (p.estado === 'corriendo' ? 'Trabajando…' : ''))}${p.segundos != null ? ` · ${p.segundos} s` : ''}</div></li>`).join('');
+  const g = r.gasto || {};
+  const est = {trabajando: 'Trabajando…', listo: 'Terminado', detenido: 'Detenido', error: 'Error'}[r.estado] || r.estado;
+  $('estadoAgente').innerHTML = `${esc(est)} · gasto de este recorrido: US$ ${(g.usd || 0).toFixed(4)} ($${num(g.clp)})`
+    + (r.error ? `<br><span class="error">${esc(r.error)}</span>` : '');
+  if (r.resultado) resultado(r);
+}
+
+function chip(e) {
+  const c = e.startsWith('Está') ? 'esta' : e === 'Revisar' ? 'revisar' : 'no';
+  return `<span class="chip ${c}">${esc(e)}</span>`;
+}
+function foto(r, ev) {
+  if (!ev) return '';
+  const src = `/api/agente/recorrido/${r.id}/foto/${ev.indice}`;
+  const txt = `Foto ${ev.indice} · segundo ${ev.segundo} · ${ev.evidencia} · confianza ${Math.round(ev.confianza * 100)}%`;
+  return `<img class="mini" src="${src}" alt="evidencia" data-txt="${esc(txt)}" onclick="zoom(this)">`;
+}
+function zoom(img) { $('zoomImg').src = img.src; $('zoomTxt').textContent = img.dataset.txt; $('zoom').style.display = 'grid'; }
+
+function resultado(r) {
+  const R = r.resultado; $('cardResultado').hidden = false;
+  $('semana').textContent = `Semana del ${dmy(R.desde)} al ${dmy(R.hasta)} · ${R.fotogramas_analizados} de ${R.fotogramas_total} fotos analizadas · video ${r.video}`;
+  $('resumen').innerHTML = [['Está', 'esta'], ['Revisar', 'revisar'], ['No observado', 'no']]
+    .map(([k, c]) => `<div><b>${R.resumen[k]}</b><span class="chip ${c}">${k}</span></div>`).join('');
+  $('explicacion').textContent = r.explicacion || '';
+  let html = '<tr><th>Material</th><th>Estado</th><th>Contado</th><th>Comprado (OC)</th><th>Evidencia</th></tr>', item = null;
+  for (const f of R.filas) {
+    if (f.item !== item) { item = f.item; html += `<tr><td colspan="5" class="partida">${esc(f.item)} · ${esc(f.partida)}</td></tr>`; }
+    html += `<tr><td>${esc(f.codigo)} · ${esc(f.material)}${f.nota ? `<div class="suave">${esc(f.nota)}</div>` : ''}</td>
+      <td>${chip(f.estado)}</td><td>${num(f.contado)}</td><td>${num(f.comprado)} ${esc(f.unidad)}<div class="suave">${esc((f.oc || []).join(', '))}</div></td>
+      <td>${foto(r, f.evidencia)}</td></tr>`;
+  }
+  if (!R.filas.length) html += '<tr><td colspan="5" class="suave">Esa semana no tiene partidas con materiales en la carta Gantt.</td></tr>';
+  $('tabla').innerHTML = html;
+  $('fuera').innerHTML = R.no_planificado.length
+    ? '<tr><th>Qué se vio</th><th>Cantidad</th><th>Confianza</th><th>Evidencia</th></tr>' + R.no_planificado.map(x =>
+      `<tr><td>${esc(x.descripcion)}${x.detalles.length ? `<div class="suave">${esc(x.detalles.join(' · '))}</div>` : ''}</td>
+       <td>${num(x.evidencia && x.evidencia.cantidad)}</td><td>${Math.round(x.confianza * 100)}%</td><td>${foto(r, x.evidencia)}</td></tr>`).join('')
+    : '<tr><td class="suave">Nada.</td></tr>';
+}
+
+async function cargarLista() {
+  const d = await fetch('/api/agente').then(r => r.json()).catch(() => null);
+  if (!d) return;
+  const g = d.gasto_ia;
+  $('gasto').textContent = `Gasto en IA este mes: US$ ${g.usd.toFixed(2)} ($${num(g.clp)})` + (g.tope_usd ? ` de un tope de US$ ${g.tope_usd}` : '')
+    + ` · tope por recorrido US$ ${d.tope_recorrido_usd}`;
+  $('lista').innerHTML = d.recorridos.length ? d.recorridos.map(x =>
+    `<div><a href="#" onclick="abrir('${esc(x.id)}');return false">${esc(x.id)}</a> · semana del ${dmy(x.fecha)} · ${esc(x.estado)} · US$ ${x.usd.toFixed(4)}</div>`).join('')
+    : 'Todavía no hay recorridos.';
+}
+cargarLista();
+const h = location.hash.slice(1); if (/^AR-[0-9a-f]{8}$/.test(h)) abrir(h);
+</script>
+</body>
+</html>

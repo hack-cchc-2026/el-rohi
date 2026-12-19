@@ -33,24 +33,53 @@ La obra del demo se llama **Obra Corinto**: un galpón de albañilería y cubier
 
 El detalle de cada archivo, y de lo que se sacó y por qué, está en [`datos/README.md`](../datos/README.md). La Gantt se regenera con `python scripts/generar_gantt.py --inicio AAAA-MM-DD`.
 
-## Qué ya existe y qué falta construir
+## El agente del recorrido (desde el 19/12/2026)
 
-**Ya existe en `main`:**
-- Los datos de arriba.
-- El recorrido por video (`apps/plataforma/faena/recorrido/recorrido.py`). Toma un cuadro cada N segundos, asigna cada cuadro a una zona leyendo carteles QR, pide un inventario a un modelo de visión (simulado, Anthropic o Bedrock Nova Lite) y lo cruza con un `esperado.json`.
-- Detección local sin costo en `apps/vision` (Grounding DINO, SAM, YOLO y CLIP).
-- El registro auditable de cada paso del agente (`faena/eventos.py`).
+Página **`/agente`** de la plataforma (`apps/plataforma/faena/agente_recorrido.py`). El jefe de terreno elige la fecha,
+graba o sube el video, y ve en vivo cada paso del agente y el resultado por partida.
 
-- Cámara del iPhone para el recorrido ([`camara_iphone.md`](camara_iphone.md)) y análisis de fotos y video con Bedrock (`apps/vision/bedrock_real.py`), traídos por Joaquín.
+**Cómo trabaja.** Un LLM en Amazon Bedrock (Nova Pro) decide qué herramientas usar y en qué orden:
 
-**Falta construir:**
-- Que el recorrido lea `gantt.csv` y `material_partida.csv` para armar lo esperado de cada día, en vez del `esperado.json` fijo.
-- El resultado agrupado por partida (está o no está, y cuántos), en la app y en el panel.
-- Medir qué tan bien cuenta: la visión nunca se ha comparado con un conteo humano (ver [`ESTADO.md`](ESTADO.md)).
+| Herramienta | Qué hace | Quién calcula |
+|---|---|---|
+| `ver_plan` | Partidas activas de la semana según `gantt.csv`, con sus materiales y lo comprado por OC | Python |
+| `preparar_fotogramas` | Una foto cada N segundos del video (máximo 300); el agente elige N según el largo | Python |
+| `analizar_fotogramas` | Nova 2 Lite mira cada foto y responde con un **vocabulario cerrado** de familias, con formato forzado (tool use), cantidad, evidencia y confianza | Modelo de visión; Python valida y descarta lo que no cumple |
+| `verificar_material` | **Segunda opinión ciega**: Nova Pro analiza la foto completa sin saber qué se busca; se confirma solo si también lo ve | Modelo; Python compara |
+| `informe_final` | Junta las vistas **sin sumar tomas repetidas** (máximo de una sola foto) y arma el resultado por partida. Antes de cerrar exige segunda opinión de todo material esperado que se dio por visto | Python (`obra_corinto.py`) |
+
+**Resultado por partida:** Está · Está, tipo por confirmar · Revisar · No observado, con lo contado, lo comprado por OC
+y la foto de evidencia. Lo visto que no corresponde a la semana va aparte.
+
+**Reglas que el código hace cumplir:**
+- La visión solo puede nombrar familias del catálogo, algunos materiales comunes fuera del catálogo (yeso-cartón, tubos
+  de PVC, madera elaborada) u "otro". No puede inventar códigos ni marcas.
+- Una cámara no distingue medidas: si una familia corresponde a varios materiales esperados (por ejemplo, 5 perfiles de
+  acero), queda "tipo por confirmar" y no se reparte la cantidad.
+- Lo que se mide en m3 o kg (hormigón, áridos, malla ACMA) se confirma presente, pero nunca se informa una cantidad contada.
+- Confianza bajo 0,7 queda "Revisar". "No observado" significa que no apareció en el video, no que falte.
+- Cada herramienta queda en `eventos` (encadenado por hash). Tope por recorrido (`FAENA_AGENTE_MAX_USD`, US$ 3) y tope mensual.
+- Respaldo: modo "Secuencia fija" con las mismas herramientas en orden fijo, rotulado.
+
+**Lo que se probó (19/12/2026),** con el único video real disponible (4 s, 478×358 px, interior de obra):
+- El agente corrió de punta a punta por unos US$ 0,035: vio los perfiles de acero y los sacos, no inventó ladrillo ni
+  plancha de acero, y dejó aparte las planchas de yeso-cartón, la madera y los tubos de PVC.
+- Nova Lite inventaba materiales (ladrillo, áridos, sacos de mortero y cemento a la vez); Nova 2 Lite y Nova Pro, menos.
+- Preguntarle a un modelo "¿hay X en la foto?" hace que diga que sí; por eso la segunda opinión es ciega.
+- Los conteos son estimaciones del modelo (en una foto contó 12 a 20 sacos donde se ven más). **Falta medir aciertos
+  con un set de fotos reales con conteo humano.**
+
+## Qué falta
+
+- Un set de prueba: 15 a 30 fotos o videos reales de obra, con lo que hay y cuántos, para medir aciertos.
+- Contar material apilado con precisión (hoy es estimado).
+- Last Planner más allá del plan semanal (restricciones, compromisos): por definir con Fernando.
+- Claude en Bedrock no está habilitado en la cuenta (falta el formulario de caso de uso de Anthropic en la consola).
+- Vision local (`apps/vision`) sigue aparte: el agente usa solo Bedrock.
 
 ## Pendiente de definir
 
-- **Last Planner:** qué se muestra en el demo, por ejemplo el plan semanal con las partidas comprometidas, o también las restricciones. Lo define Fernando.
+- **Last Planner:** hoy el agente usa el plan semanal sacado de la Gantt. Si se muestran también restricciones o compromisos, lo define Fernando.
 - **Fecha real de inicio de la obra:** la Gantt usa el 04/01/2027 de forma provisional.
 
 ## Fuera del alcance por ahora

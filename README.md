@@ -76,11 +76,11 @@ Revisado en el código el 19/12/2026.
 | Visión local sin costo: Grounding DINO, SAM, YOLO y CLIP, con Nova Pro como árbitro cuando DINO y CLIP no coinciden | ✅ Existe | `apps/vision/identificacion.py` |
 | Dataset Studio: catálogo de materiales, anotación y conteo humano ciego para medir los modelos | ✅ Existe | `apps/studio` |
 | Registro auditable encadenado por hash | ✅ Existe | `apps/plataforma/faena/eventos.py` |
-| **Agente del recorrido**: un LLM que planifica con herramientas de recorrido (hoy el recorrido es un flujo fijo, y el agente LLM existente solo tiene herramientas de abastecimiento) | ❌ Falta | — |
+| **Agente del recorrido**: Nova Pro planifica con 5 herramientas (plan semanal, fotos, visión, segunda opinión ciega e informe por partida) y se ve en vivo en `/agente` | ✅ Existe (19/12/2026) | `apps/plataforma/faena/agente_recorrido.py` · `obra_corinto.py` · `web/agente.html` |
 | Cruce con las partidas activas del día o de la semana según la Gantt: por material, si está, cuánto se contó y cuánto se compró por OC | ✅ Existe en Vision (flujo fijo, PR 7) | `apps/vision/corinto.py` |
 | Reconocer específicamente los 41 materiales de la obra | 🟡 Empezado: Bedrock recibe el catálogo y hasta 4 fotos de Studio, pero en la prueba del 19/12 inventó un material (ver abajo) | `apps/vision/bedrock_real.py` · sección 4 |
 | Last Planner: plan semanal sacado de la Gantt | 🟡 Solo el plan semanal, sin restricciones ni lookahead | `apps/vision/corinto.py` › `plan(..., semana=True)` |
-| Medir la precisión contra conteos humanos | ❌ Nunca se ha medido | [`docs/ESTADO.md`](docs/ESTADO.md) |
+| Medir la precisión contra conteos humanos | ❌ Falta un set de fotos reales con conteo | [`docs/especificacion_demo.md`](docs/especificacion_demo.md) |
 
 Con `FAENA_VISION_PROVEEDOR=mock`, la visión de la plataforma **no mira el video**: devuelve respuestas de ejemplo y se rotula «MODO DEMO – sin IA».
 
@@ -106,11 +106,15 @@ Todos en la cuenta AWS de FAENA, región `us-east-2`, perfil `faena`.
 
 | Rol | Modelo actual (provisional) | Dónde se usa | Precio Bedrock según el código (US$ por millón de tokens, entrada / salida) |
 |---|---|---|---|
-| Agente (planifica y explica) | Ninguno todavía: el agente del recorrido no existe | — | — |
-| Identificación y conteo en video | Amazon Nova Lite (`amazon.nova-lite-v1:0`) | Plataforma (por defecto) y `apps/vision/bedrock_real.py` | 0,06 / 0,24 |
-| Árbitro y conteo por pila | Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) | `apps/vision/identificacion.py`, cuando DINO y CLIP no coinciden | 0,80 / 3,20 |
+| Agente del recorrido (planifica y explica) | Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) | `agente_recorrido.py` (`FAENA_AGENTE_MODELO`) | 0,80 / 3,20 |
+| Visión del agente (cada foto) | Amazon Nova 2 Lite (`us.amazon.nova-2-lite-v1:0`) | `agente_recorrido.py` (`FAENA_AGENTE_VISION`) | 0,33 / 2,75 |
+| Segunda opinión ciega del agente | Amazon Nova Pro | `agente_recorrido.py` (`FAENA_AGENTE_VERIFICA`) | 0,80 / 3,20 |
+| Inventario por salas | Amazon Nova Lite (`amazon.nova-lite-v1:0`) | Plataforma (por defecto) y `apps/vision/bedrock_real.py` | 0,06 / 0,24 |
+| Árbitro y conteo por pila | Amazon Nova Pro | `apps/vision/identificacion.py`, cuando DINO y CLIP no coinciden | 0,80 / 3,20 |
 
-Referencia de costo: el video de prueba de 4 segundos costó menos de US$ 0,001 con Nova Lite.
+Se eligió Nova 2 Lite para la visión del agente porque, en las fotos de prueba, Nova Lite inventaba materiales. Claude en Bedrock no está habilitado en la cuenta.
+
+Referencia de costo: el agente completo sobre el video de prueba de 4 segundos costó unos US$ 0,035. Un recorrido de 10 minutos con una foto cada 2 segundos debería quedar alrededor de US$ 0,5 a 1, según cuántas segundas opiniones pida el agente (estimado, no medido).
 
 ## 6. Cómo correrlo
 
@@ -136,7 +140,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe run.py
 ```
 
-  Abre http://127.0.0.1:8000/inventario. Para usarla desde el iPhone, antes de `run.py` define `$env:FAENA_PLATAFORMA_LAN="1"` y `$env:FAENA_PORT="8874"`.
+  Abre http://127.0.0.1:8000/agente para el **agente del recorrido** (o /inventario para el inventario por salas). Para usarla desde el iPhone, antes de `run.py` define `$env:FAENA_PLATAFORMA_LAN="1"` y `$env:FAENA_PORT="8874"`.
 - En Windows, el QR para el iPhone de **Vision** no aparece, porque Vision busca la IP de la wifi con un comando de macOS. El de la plataforma sí.
 
 **Recorrido con el iPhone**, en la misma wifi:
@@ -160,7 +164,7 @@ Abre `http://127.0.0.1:8874/inventario` en el Mac y escanea el QR con el iPhone.
 
 ### Las tres aplicaciones
 
-El agente del recorrido se arma con las tres: **Vision** ve y cuenta los materiales, **Plataforma** recibe el video del iPhone y guarda el registro auditable, y **Dataset Studio** junta las fotos etiquetadas y los conteos humanos con que se mide, y después se mejora, la visión.
+Hoy el **agente del recorrido vive en la Plataforma** (`/agente`) y ve con Amazon Bedrock. **Vision** es la detección local sin costo (necesita sus modelos descargados), y **Dataset Studio** junta las fotos etiquetadas y los conteos humanos con que se mide, y después se mejora, la visión.
 
 | App | Carpeta | Puerto (lanzador) | Qué hace |
 |---|---|---|---|
