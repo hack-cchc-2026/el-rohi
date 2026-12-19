@@ -11,7 +11,7 @@ El jefe de terreno recorre la obra con la cámara del celular, desde el inicio h
 3. Dice si cada material **está o no está** donde debería.
 4. **Cuenta** cuántos hay.
 
-La obra del demo es un galpón de albañilería y cubiertas (Lote 2). Todos los datos son sintéticos o de ejemplo; no hay información empresarial real.
+La obra del demo se llama **Obra Corinto**: un galpón de albañilería y cubiertas (Lote 2 en el presupuesto y las OC). Todos los datos son sintéticos o de ejemplo; no hay información empresarial real.
 
 ## Flujo del recorrido
 

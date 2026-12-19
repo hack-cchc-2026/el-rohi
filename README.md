@@ -6,7 +6,7 @@ reponer, devolver un arriendo, frenar una compra o investigar una pérdida.
 
 ## Foco del demo (desde el 19/12/2026)
 
-El demo se limita a una cosa: **el recorrido del jefe de terreno con la cámara del celular**. El agente identifica los materiales de cada partida, dice si están o no y los cuenta, vinculado a las partidas del presupuesto, la carta Gantt y el Last Planner.
+El demo se limita a una cosa en la **Obra Corinto** (galpón de albañilería y cubiertas): **el recorrido del jefe de terreno con la cámara del celular**. El agente identifica los materiales de cada partida, dice si están o no y los cuenta, vinculado a las partidas del presupuesto, la carta Gantt y el Last Planner.
 Especificación completa, con lo que ya funciona y lo que falta: [`docs/especificacion_demo.md`](docs/especificacion_demo.md). Datos de la obra: [`datos/`](datos/README.md).
 
 ## Las tres aplicaciones

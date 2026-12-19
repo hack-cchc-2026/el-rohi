@@ -1,4 +1,4 @@
-# Maestro de materiales de la obra (galpón de albañilería y cubiertas)
+# Maestro de materiales de la Obra Corinto (galpón de albañilería y cubiertas)
 
 `materiales.csv` es el listado de materiales que el agente debe identificar en el demo. Sale **solo** del listado de órdenes de compra que entregó Fernando (Lote 2). No se agregó ningún material, nombre ni cantidad que no esté en ese listado.
 
