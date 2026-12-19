@@ -1,4 +1,5 @@
 """Agente del recorrido: cálculos puros (obra_corinto) y ciclo del agente con un Bedrock falso (sin AWS ni costo)."""
+import json
 from pathlib import Path
 
 import cv2
@@ -99,9 +100,11 @@ class BedrockFalso:
         self.llamadas.append(kw)
         uso = {"inputTokens": 100, "outputTokens": 10}
         elegido = kw.get("toolConfig", {}).get("toolChoice", {}).get("tool", {}).get("name")
-        if elegido == "reportar_materiales" and "pro" in kw["modelId"]:     # segunda opinión ciega
-            return self._tool(elegido, {"escena": "acopio", "materiales": [
-                {"familia": "ladrillo", "cantidad": 150, "cantidad_aproximada": True, "confianza": .9, "evidencia": "pallet"}]}, uso)
+        if "qwen" in kw["modelId"]:     # segunda opinión ciega: modelo sin tool use, responde JSON en texto
+            texto = json.dumps({"escena": "acopio", "materiales": [
+                {"familia": "ladrillo", "cantidad": 150, "cantidad_aproximada": True, "confianza": .9, "evidencia": "pallet"}]})
+            return {"output": {"message": {"role": "assistant", "content": [{"text": "```json\n" + texto + "\n```"}]}},
+                    "usage": uso, "stopReason": "end_turn"}
         if elegido == "reportar_materiales":
             mats = [{"familia": "ladrillo", "cantidad": 120, "cantidad_aproximada": True, "confianza": .6,
                      "evidencia": "pallet de ladrillos"},
@@ -177,7 +180,25 @@ def test_segunda_opinion_ciega_descarta_lo_que_no_ve():
     class G:
         def antes(self): pass
         def sumar(self, *a, **k): pass
-    v, segunda = A.verificar_foto(Falso(), G(), b"jpg", "plancha_acero")
+    v, segunda = A.verificar_foto(Falso(), G(), b"jpg", "plancha_acero", modelo="us.amazon.nova-pro-v1:0")
     assert v["presente"] is False and v["cantidad"] is None
     v2, _ = A.verificar_foto(Falso(), G(), b"jpg", "sacos", segunda=segunda)   # reutiliza el análisis, sin otra llamada
     assert v2["presente"] and v2["cantidad"] == 20
+
+
+def test_foto_que_falla_no_detiene_el_recorrido(tmp_path, video, monkeypatch):
+    monkeypatch.setattr(A, "CARPETA", tmp_path / "rec")
+    class Roto(BedrockFalso):
+        def converse(self, **kw):
+            if kw.get("toolConfig", {}).get("toolChoice"):
+                raise RuntimeError("ModelErrorException")
+            return super().converse(**kw)
+    rec = A.Recorrido(_db(tmp_path), video, "2027-03-22", cliente=Roto())
+    rec.ejecutar("preparar_fotogramas", {"cada_segundos": 1})
+    r = rec.ejecutar("analizar_fotogramas", {"indices": [0, 1]})
+    assert len(r["analizados"]) == 2 and all(f.get("error") for f in rec.fotogramas[:2])
+
+
+def test_otro_material_sin_detalle_se_descarta():
+    assert O.validar_observacion({"familia": "otro_material", "confianza": .9, "evidencia": "algo"}) is None
+    assert O.validar_observacion({"familia": "otro_material", "confianza": .9, "evidencia": "x", "detalle": "andamio"})
