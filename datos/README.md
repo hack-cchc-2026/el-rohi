@@ -39,3 +39,31 @@ Los nombres conservan los errores de tipeo del original (por ejemplo `GOLILA`) p
 **Datos contradictorios o con categoría dudosa:** tubo PVC (dice hidráulico y sanitario a la vez) y cinta de butilo (categorizada como aislante térmico).
 
 Si alguno de estos se aclara, se agrega como fila nueva.
+
+---
+
+# Partidas del presupuesto (`partidas.csv`)
+
+`partidas.csv` sale **solo** del presupuesto LOTE 2 que entregó Fernando (promesa $288.933.514, plazo 6 meses). Una fila por línea del presupuesto, en el mismo orden. No se agregó ni corrigió nada.
+
+| Columna | Qué es |
+|---|---|
+| `item` | Columna ITEM tal cual (las partidas vienen con comas, por ejemplo `2,2,1`, que es el mismo código que la columna VG de las OC). |
+| `tipo` | `capitulo` (1, 2, 3…), `subcapitulo` (2.1, 2.2…) o `partida` (la línea con unidad y cantidad). |
+| `partida` | Nombre tal cual, con sus errores de tipeo. |
+| `unidad`, `cantidad`, `valor_unitario`, `subtotal` | Tal cual; vacío donde el presupuesto viene vacío. Montos en CLP sin formato. |
+
+Se dejaron fuera las columnas de avance, costo real, SPI/CPI y pérdidas: son control presupuestario, que está fuera del alcance del demo.
+
+Comprobación: la suma de los capítulos da $288.933.514, igual a la promesa. Dentro de los capítulos 2 y 7 la suma de partidas difiere en $1 y $2 por redondeo del Excel.
+
+## Rarezas del original, sin corregir
+- `2,8,2` dice `#¡REF!` (error de fórmula en el Excel) con cantidad 0.
+- `2,3,1 CONFECCION` viene sin unidad, cantidad ni valor.
+- `3,1,2` y todo el capítulo 4 vienen sin cantidad (subtotal 0).
+- La línea de ASEO Y ENTREGA del capítulo 6 no tiene ítem.
+- El subcapítulo HERRRAMIENTAS dice `7.1` (igual que GASTOS FINANCIEROS); sus partidas son `7,10,1`, así que probablemente es 7.10.
+- No existe `7,3,1` ni `7.4`.
+
+## Vínculo material ↔ partida
+Pendiente: `materiales.csv` no trae la columna VG de las OC. Falta el listado de OC con esa columna para vincular cada material a su partida.
