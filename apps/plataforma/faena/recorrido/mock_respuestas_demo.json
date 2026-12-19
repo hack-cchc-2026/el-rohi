@@ -1,0 +1,94 @@
+{
+  "_nota": "MODO DEMO: respuestas de ejemplo del módulo de visión (no son análisis de IA).",
+  "BODEGA": {
+    "zona": "BODEGA",
+    "objetos": [
+      {
+        "tipo": "saco de cemento",
+        "cantidad_min": 38,
+        "cantidad_max": 45,
+        "estado": "sin_uso_aparente",
+        "confianza": "media",
+        "fotos": [
+          0,
+          1
+        ],
+        "observacion": "Un pallet incompleto junto a la puerta."
+      },
+      {
+        "tipo": "plancha OSB",
+        "cantidad_min": 10,
+        "cantidad_max": 13,
+        "estado": "sin_uso_aparente",
+        "confianza": "media",
+        "fotos": [
+          1,
+          2
+        ],
+        "observacion": ""
+      },
+      {
+        "tipo": "generador",
+        "cantidad_min": 1,
+        "cantidad_max": 1,
+        "estado": "sin_uso_aparente",
+        "confianza": "alta",
+        "fotos": [
+          1
+        ],
+        "observacion": "Junto al muro, sin cables conectados."
+      },
+      {
+        "tipo": "placa compactadora",
+        "cantidad_min": 1,
+        "cantidad_max": 1,
+        "estado": "sin_uso_aparente",
+        "confianza": "alta",
+        "fotos": [
+          1
+        ],
+        "observacion": "Junto al acopio de malla, con polvo acumulado."
+      }
+    ]
+  },
+  "BLOQUE-B-LOSA": {
+    "zona": "BLOQUE-B-LOSA",
+    "objetos": [
+      {
+        "tipo": "alzaprima / puntal",
+        "cantidad_min": 100,
+        "cantidad_max": 130,
+        "estado": "sin_uso_aparente",
+        "confianza": "media",
+        "fotos": [
+          0,
+          1,
+          2
+        ],
+        "observacion": "Apiladas en atados junto al muro norte."
+      },
+      {
+        "tipo": "betonera",
+        "cantidad_min": 1,
+        "cantidad_max": 1,
+        "estado": "sin_uso_aparente",
+        "confianza": "alta",
+        "fotos": [
+          2
+        ],
+        "observacion": ""
+      },
+      {
+        "tipo": "pallet de sacos de cemento",
+        "cantidad_min": 1,
+        "cantidad_max": 1,
+        "estado": "a_la_intemperie",
+        "confianza": "alta",
+        "fotos": [
+          1
+        ],
+        "observacion": "Sin cubrir con polietileno."
+      }
+    ]
+  }
+}

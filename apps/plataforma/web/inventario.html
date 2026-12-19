@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAENA AI · Inventario por video</title>
+<style>
+  :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
+    --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; --violeta: #6b4fbb; --radio: 14px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--gris); color: var(--texto); }
+  header { background: var(--azul); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+  header h1 { font-size: 18px; margin: 0; } header h1 span { color: var(--naranja); }
+  header .sub { font-size: 13px; opacity: .8; }
+  header .der { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip { background: rgba(255,255,255,.14); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; text-decoration: none; }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
+  .card { background: #fff; border-radius: var(--radio); box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 18px; }
+  h2 { font-size: 17px; margin: 0 0 10px; } h3 { font-size: 15px; margin: 14px 0 8px; }
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+  .paso { background: var(--gris); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--suave); }
+  .paso b { color: var(--texto); display: block; margin-bottom: 2px; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn, .archivo { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn { background: var(--naranja); color: #fff; } .btn:disabled { opacity: .5; cursor: wait; }
+  .btn.sec { background: var(--gris-2); color: var(--texto); }
+  .archivo { background: var(--gris-2); }
+  input[type=text] { border: 1px solid var(--gris-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; min-width: 200px; }
+  .nombre-archivo { font-size: 13px; color: var(--suave); }
+  .aviso { padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #8a5a00; font-size: 14px; margin-top: 10px; }
+  .error { background: #fdecec; color: #a12b2b; }
+  .salas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .sala { border: 1px solid var(--gris-2); border-radius: 12px; overflow: hidden; }
+  .sala-cab { background: var(--azul); color: #fff; padding: 8px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .tira { display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: #0e1d2c; }
+  .tira img { height: 70px; border-radius: 6px; cursor: zoom-in; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
+  th { background: var(--gris); font-size: 12px; color: var(--suave); }
+  td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .conf { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: var(--gris-2); }
+  .conf.alta { background: #e3f6ea; color: var(--verde); } .conf.baja { background: #fdecec; color: var(--rojo); }
+  .resumen { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .kpi { background: var(--gris); border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--suave); }
+  .kpi b { display: block; font-size: 18px; color: var(--texto); }
+  .cambio { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .c-ya_no_esta { background: var(--rojo); } .c-disminuyo { background: var(--ambar); } .c-se_movio { background: var(--violeta); }
+  .c-nuevo { background: var(--verde); } .c-aumento { background: #2f7fd1; } .c-sin_cambio { background: #9aa7b4; }
+  .lista-inv { display: grid; gap: 6px; }
+  .inv-item { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--gris); font-size: 13px; cursor: pointer; }
+  .inv-item:hover { background: var(--gris-2); }
+  .acciones { display: flex; gap: 6px; }
+  .mini { border: 0; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; background: #fff; color: var(--texto); }
+  .mini.peligro { background: #fde2e2; color: #a11; }
+  .cab-lista { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cab-lista h2 { margin-right: auto; }
+  .base { background: var(--naranja); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .muted { color: var(--suave); font-size: 13px; }
+  dialog { border: 0; padding: 0; border-radius: 12px; max-width: 92vw; } dialog img { display: block; max-width: 92vw; max-height: 88vh; }
+  @media (max-width: 700px) { .pasos { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">F</div>
+  <div><h1>FAENA <span>AI</span> · Inventario por video</h1><div class="sub">Sube un recorrido, la IA cuenta lo que hay en cada sala y te dice qué cambió</div></div>
+  <div class="der">
+    <span class="chip" id="vision">—</span>
+    <span class="chip" id="gasto">—</span>
+    <a class="chip" href="/panel">Panel de abastecimiento →</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Sube un video</h2>
+    <div class="pasos">
+      <div class="paso"><b>Graba el recorrido, sin límite de tiempo</b>Recorre las salas con calma (en videos largos FAENA reparte hasta <span id="max-fotos">120</span> fotos a lo largo del video). Muestra el cartel de cada sala al entrar (Baño, Sala de descanso, Sala de trabajo).</div>
+      <div class="paso"><b>El primer video es la base</b>Es la "foto" de cómo está todo. Queda marcado como base automáticamente.</div>
+      <div class="paso"><b>El segundo video se compara</b>Mueve, saca o agrega cosas y graba de nuevo: FAENA te dice qué se movió, qué falta y qué es nuevo.</div>
+    </div>
+    <form id="form">
+      <label class="archivo">📁 Elegir video<input type="file" id="video" accept="video/*" hidden></label>
+      <span class="nombre-archivo" id="nombre-archivo">ningún archivo</span>
+      <input type="text" id="nombre" placeholder="Nombre (p. ej. Video 1 · antes)" maxlength="60">
+      <label class="muted"><input type="checkbox" id="es-base"> Usar como nueva base</label>
+      <button class="btn" id="btn-analizar" type="submit">Analizar con IA</button>
+    </form>
+    <div id="estado"></div>
+  </section>
+
+  <section class="card" id="resultado" hidden></section>
+
+  <section class="card">
+    <div class="cab-lista">
+      <h2>Videos analizados</h2>
+      <button class="mini peligro" id="btn-borrar-todos" hidden>🗑 Borrar todos</button>
+    </div>
+    <div class="lista-inv" id="lista"><span class="muted">Todavía no hay videos.</span></div>
+  </section>
+
+  <section class="card" id="papelera" hidden>
+    <h2>Papelera</h2>
+    <p class="muted">Los videos eliminados quedan aquí y se pueden restaurar.</p>
+    <div class="lista-inv" id="lista-papelera"></div>
+  </section>
+</main>
+
+<dialog id="zoom"><img alt=""></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NOMBRES = { ya_no_esta: "Ya no está", disminuyo: "Disminuyó", se_movio: "Se movió", nuevo: "Nuevo", aumento: "Aumentó", sin_cambio: "Sin cambio" };
+const fechaCl = (iso) => iso ? new Date(iso).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "";
+
+async function cargarLista() {
+  const r = await (await fetch("/api/inventario")).json();
+  if (r.max_fotos) $("#max-fotos").textContent = r.max_fotos;
+  $("#vision").textContent = r.vision;
+  const g = r.gasto_ia || {};
+  $("#gasto").textContent = `IA este mes: US$${(g.usd || 0).toFixed(4)} (~$${Math.round(g.clp || 0).toLocaleString("es-CL")})`;
+  if (!r.vision_real) {
+    $("#estado").innerHTML = `<div class="aviso error">La visión está en modo demo. Activa Bedrock en .env (FAENA_VISION_PROVEEDOR=bedrock) y reinicia FAENA.</div>`;
+  }
+  $("#lista").innerHTML = r.inventarios.length ? r.inventarios.map((i) => `
+    <div class="inv-item" data-id="${esc(i.id)}">
+      ${i.es_base ? '<span class="base">BASE</span>' : ""}
+      <b>${esc(i.nombre)}</b>
+      <span class="muted">${fechaCl(i.fecha)} · ${i.duracion_seg ?? "?"} s · ${i.salas.length} salas · ${i.objetos} objetos</span>
+      <span class="muted" style="margin-left:auto">${esc(i.motor)}</span>
+      <span class="acciones">${botones(i)}</span>
+    </div>`).join("") : '<span class="muted">Todavía no hay videos.</span>';
+  $("#btn-borrar-todos").hidden = !r.inventarios.length;
+  document.querySelectorAll("#lista .inv-item").forEach((el) => el.addEventListener("click", (ev) => {
+    const acc = ev.target.closest("[data-acc]")?.dataset.acc;
+    const item = r.inventarios.find((x) => x.id === el.dataset.id);
+    if (!acc) return ver(el.dataset.id);
+    ev.stopPropagation();
+    accion(acc, item);
+  }));
+  cargarPapelera();
+}
+
+function botones(i, enDetalle = false) {
+  return `${enDetalle ? "" : '<button class="mini" data-acc="ver">Ver</button>'}
+    ${i.es_base ? "" : '<button class="mini" data-acc="base">Usar como base</button>'}
+    <button class="mini" data-acc="renombrar">Renombrar</button>
+    <button class="mini" data-acc="reanalizar">Reanalizar</button>
+    <button class="mini" data-acc="csv">CSV</button>
+    <button class="mini peligro" data-acc="eliminar">Eliminar</button>`;
+}
+
+async function accion(acc, item) {
+  const url = `/api/inventario/${encodeURIComponent(item.id)}`;
+  let r = null;
+  if (acc === "ver") return ver(item.id);
+  if (acc === "csv") { location.href = `${url}/csv`; return; }
+  if (acc === "reanalizar") {
+    if (!confirm(`¿Reanalizar «${item.nombre}»?\nVuelve a usar la IA (Bedrock) con el mismo video: cuesta ~$1–3 CLP y tarda entre 20 segundos y unos minutos.`)) return;
+    $("#estado").innerHTML = '<div class="aviso">Reanalizando con IA…</div>';
+    r = await (await fetch(`${url}/reanalizar`, { method: "POST" })).json();
+    $("#estado").innerHTML = r.error ? `<div class="aviso error">${esc(r.error)}</div>` : "";
+    if (!r.error) mostrar(r);
+    cargarLista();
+    return;
+  }
+  if (acc === "eliminar") {
+    if (!confirm(`¿Eliminar «${item.nombre}»?${item.es_base ? "\nEs la BASE: el próximo video que subas pasará a ser la base." : ""}\nQueda en la papelera y se puede restaurar.`)) return;
+    r = await (await fetch(url, { method: "DELETE" })).json();
+    if (!$("#resultado").hidden && $("#resultado").dataset.id === item.id) { $("#resultado").hidden = true; }
+  } else if (acc === "renombrar") {
+    const nombre = prompt("Nuevo nombre:", item.nombre);
+    if (nombre == null) return;
+    r = await (await fetch(`${url}/renombrar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombre }) })).json();
+    if (!r.error && $("#resultado").dataset.id === item.id && !$("#resultado").hidden) mostrar(r);
+  } else if (acc === "base") {
+    r = await (await fetch(`${url}/base`, { method: "POST" })).json();
+    if (!r.error) mostrar(r);
+  }
+  if (r && r.error) alert(r.error);
+  cargarLista();
+}
+
+async function cargarPapelera() {
+  const r = await (await fetch("/api/inventario-papelera")).json();
+  const p = r.papelera || [];
+  $("#papelera").hidden = !p.length;
+  $("#lista-papelera").innerHTML = p.map((i) => `
+    <div class="inv-item" data-pid="${esc(i.pid)}" style="cursor:default">
+      <b>${esc(i.nombre)}</b><span class="muted">${fechaCl(i.fecha)}</span>
+      <span class="acciones" style="margin-left:auto"><button class="mini" data-acc="restaurar">Restaurar</button></span>
+    </div>`).join("");
+  document.querySelectorAll("#lista-papelera [data-acc=restaurar]").forEach((b) => b.addEventListener("click", async () => {
+    const pid = b.closest("[data-pid]").dataset.pid;
+    const res = await (await fetch(`/api/inventario-papelera/${encodeURIComponent(pid)}/restaurar`, { method: "POST" })).json();
+    if (res.error) alert(res.error);
+    cargarLista();
+  }));
+}
+
+$("#btn-borrar-todos").addEventListener("click", async () => {
+  if (!confirm("¿Borrar TODOS los videos de la lista (incluida la base)?\nQuedan en la papelera y se pueden restaurar.")) return;
+  await fetch("/api/inventario/borrar-todo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: true }) });
+  $("#resultado").hidden = true;
+  cargarLista();
+});
+
+async function ver(id) {
+  const r = await (await fetch(`/api/inventario/${encodeURIComponent(id)}`)).json();
+  mostrar(r);
+}
+
+function tablaCambios(c) {
+  if (!c) return "";
+  const reales = c.cambios.filter((x) => x.cambio !== "sin_cambio");
+  const sin = c.cambios.filter((x) => x.cambio === "sin_cambio");
+  const extra = [];
+  if (c.solo_en_base.length) extra.push(`Salas de la base que este video no recorrió (no se comparan): <b>${c.solo_en_base.map(esc).join(", ")}</b>.`);
+  if (c.solo_en_nuevo.length) extra.push(`Salas nuevas que la base no tenía: <b>${c.solo_en_nuevo.map(esc).join(", ")}</b>.`);
+  return `
+    <h3>Qué cambió respecto de la base «${esc(c.base.nombre)}»</h3>
+    ${extra.map((t) => `<div class="aviso">${t}</div>`).join("")}
+    ${reales.length ? `<table><thead><tr><th>Cambio</th><th>Objeto</th><th>Detalle</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>
+      ${reales.map((x) => `<tr><td><span class="cambio c-${x.cambio}">${NOMBRES[x.cambio]}</span></td><td>${esc(x.tipo)}</td><td>${esc(x.detalle)}</td>
+        <td class="num">${x.total_antes}</td><td class="num">${x.total_despues}</td></tr>`).join("")}
+    </tbody></table>` : `<div class="aviso">No se detectaron cambios en las salas que ambos videos recorrieron.</div>`}
+    ${sin.length ? `<p class="muted">Sin cambios: ${sin.map((x) => `${esc(x.tipo)} (${x.total_despues})`).join(", ")}.</p>` : ""}`;
+}
+
+function mostrar(inv) {
+  const salas = Object.entries(inv.salas || {});
+  const total = salas.reduce((a, [, s]) => a + (s.objetos || []).reduce((b, o) => b + (parseInt(o.cantidad) || 0), 0), 0);
+  const g = inv.gasto || {};
+  const res = $("#resultado"); res.hidden = false; res.dataset.id = inv.id || "";
+  res.innerHTML = `
+    <div class="cab-lista"><h2>${esc(inv.nombre)} ${inv.es_base ? '<span class="base">BASE</span>' : ""}</h2>
+      <span class="acciones" id="acciones-detalle">${botones(inv, true)}</span></div>
+    <div class="resumen">
+      <div class="kpi"><b>${salas.length}</b>salas</div>
+      <div class="kpi"><b>${total}</b>objetos contados</div>
+      <div class="kpi"><b>${inv.duracion_seg ?? "?"} s</b>${inv.fotos_video} fotos del video</div>
+      <div class="kpi"><b>${g.clp != null ? "$" + g.clp : "—"}</b>costo IA (${g.llamadas || 0} llamadas, ${(g.tokens_entrada || 0).toLocaleString("es-CL")} tokens)</div>
+      <div class="kpi"><b style="font-size:13px">${esc(inv.motor)}</b>modelo</div>
+    </div>
+    ${(inv.carteles || []).length ? `<p class="muted">Carteles leídos: ${inv.carteles.map((c) => `«${esc(c.texto)}» en el segundo ${c.segundo} → ${esc(c.sala)}`).join(" · ")}</p>` : `<div class="aviso">La IA no leyó ningún cartel de sala. Muestra el cartel unos segundos al entrar a cada sala.</div>`}
+    ${(inv.letreros_ignorados || []).length ? `<p class="muted">Letreros que no son salas (ignorados): ${[...new Set(inv.letreros_ignorados.map((x) => x.texto))].map(esc).join(", ")}</p>` : ""}
+    ${(inv.fotos_sin_leer_seg || []).length ? `<div class="aviso">No se pudieron leer los carteles en los segundos ${inv.fotos_sin_leer_seg.join(", ")}.</div>` : ""}
+    ${(inv.sin_sala_seg || []).length ? `<p class="muted">Segundos sin sala (antes del primer cartel, no se cuentan): ${inv.sin_sala_seg.join(", ")}</p>` : ""}
+    ${tablaCambios(inv.comparacion)}
+    <h3>Qué hay en cada sala</h3>
+    <div class="salas">${salas.map(([nombre, s]) => `
+      <div class="sala">
+        <div class="sala-cab"><span>${esc(nombre)}</span><span>${(s.objetos || []).reduce((b, o) => b + (parseInt(o.cantidad) || 0), 0)} objetos</span></div>
+        <div class="tira">${(s.fotos || []).map((f) => `<img src="${esc(f)}" alt="">`).join("")}</div>
+        ${s.error ? `<div class="aviso error">${esc(s.error)}</div>` : ""}
+        <table><thead><tr><th>Objeto</th><th>Cant.</th><th>Dónde</th><th>Confianza</th></tr></thead><tbody>
+          ${(s.objetos || []).map((o) => `<tr><td>${esc(o.tipo)}</td><td class="num">${esc(o.cantidad)}</td><td>${esc(o.ubicacion || "")}</td>
+            <td><span class="conf ${esc(o.confianza)}">${esc(o.confianza || "")}</span></td></tr>`).join("") || `<tr><td colspan="4" class="muted">Sin objetos.</td></tr>`}
+        </tbody></table>
+      </div>`).join("") || '<span class="muted">No se identificó ninguna sala.</span>'}</div>
+    <p class="muted">Las cantidades son lo que la IA vio en el video. Antes de usarlas como inventario oficial, revísalas.</p>`;
+  res.querySelectorAll(".tira img").forEach((im) => im.addEventListener("click", () => { $("#zoom img").src = im.src; $("#zoom").showModal(); }));
+  $("#acciones-detalle").querySelectorAll("[data-acc]").forEach((b) => b.addEventListener("click", () => accion(b.dataset.acc, inv)));
+  res.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function duracion(file) {
+  return new Promise((ok) => {
+    const v = document.createElement("video"); v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); ok(v.duration); };
+    v.onerror = () => ok(null);
+    v.src = URL.createObjectURL(file);
+  });
+}
+
+$("#zoom").addEventListener("click", () => $("#zoom").close());
+$("#video").addEventListener("change", () => { $("#nombre-archivo").textContent = $("#video").files[0]?.name || "ningún archivo"; });
+$("#form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = $("#video").files[0];
+  if (!f) { $("#estado").innerHTML = '<div class="aviso">Elige un video primero.</div>'; return; }
+  const fd = new FormData();
+  fd.append("video", f); fd.append("nombre", $("#nombre").value || f.name); if ($("#es-base").checked) fd.append("base", "1");
+  $("#btn-analizar").disabled = true;
+  $("#estado").innerHTML = '<div class="aviso">Analizando: leo los carteles y cuento los objetos de cada sala con IA. Tarda entre 20 segundos y unos minutos según el largo del video…</div>';
+  try {
+    const r = await (await fetch("/api/inventario/video", { method: "POST", body: fd })).json();
+    if (r.error) { $("#estado").innerHTML = `<div class="aviso error">${esc(r.error)}</div>`; return; }
+    $("#estado").innerHTML = ""; $("#nombre").value = ""; $("#es-base").checked = false;
+    mostrar(r); cargarLista();
+  } catch (e) {
+    $("#estado").innerHTML = `<div class="aviso error">No se pudo analizar: ${esc(e.message)}</div>`;
+  } finally { $("#btn-analizar").disabled = false; }
+});
+cargarLista();
+</script>
+</body>
+</html>

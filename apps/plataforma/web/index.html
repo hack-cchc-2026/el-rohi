@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAENA AI · Agente de abastecimiento</title>
+<link rel="stylesheet" href="/web/estilos.css?v=op3">
+</head>
+<body><div style="padding:10px;background:#102638;color:white;font:14px system-ui"><a style="color:#91ead4" href="http://127.0.0.1:8875/">← FAENA Vision</a></div>
+<header class="barra">
+  <div class="marca">
+    <div class="logo">F</div>
+    <div class="marca-txt">
+      <div class="titulo">FAENA <span>AI</span></div>
+      <div class="sub" id="obra">Agente de abastecimiento</div>
+    </div>
+  </div>
+  <div class="reloj" title="Fecha simulada de la demo: avánzala para ver cómo reacciona el monitor">
+    <div class="fecha"><small>Hoy en la obra</small><div><span id="dia">—</span> <b id="hoy">—</b></div></div>
+    <div class="botones-reloj">
+      <button data-dias="1" class="btn-reloj">+1 día</button>
+      <button data-dias="3" class="btn-reloj">+3 días</button>
+      <button id="btn-monitor" title="Ejecutar el monitor ahora">⏱ Revisar</button>
+    </div>
+  </div>
+  <div class="modos">
+    <span id="modo" class="chip-modo">—</span>
+    <span id="vision" class="chip-vision">—</span>
+    <span id="gasto-ia" class="chip-vision" title="Gasto en IA de este mes">—</span>
+    <a href="/inventario" class="chip-vision" style="text-decoration:none">📹 Inventario por video</a>
+  </div>
+</header>
+
+<main class="tablero">
+  <!-- CANAL DE TERRENO -->
+  <section class="panel panel-chat" id="p-chat" hidden style="display:none">
+    <div class="wa-cab">
+      <div class="wa-avatar">F</div>
+      <div class="wa-txt"><b>FAENA AI</b><small>Canal de la obra · responde al instante</small></div>
+    </div>
+    <div class="personas">
+      <div class="personas-cab">
+        <span>Escribe como</span>
+        <span class="sim" title="En la obra real no hay que elegir: FAENA reconoce a cada persona por su número de WhatsApp y sabe su cargo y su partida.">simulación ⓘ</span>
+      </div>
+      <div id="personas" class="chips-personas" role="radiogroup" aria-label="Quién escribe"></div>
+    </div>
+    <div class="chat" id="chat">
+      <div class="msg sistema">En la obra, cada persona escribe desde su WhatsApp y FAENA la reconoce por su número. Aquí eliges arriba quién escribe para simularlo.</div>
+    </div>
+    <div class="ejemplos">
+      <span class="ejemplos-tit">Guion</span>
+      <button class="principal" data-u="María González" data-t="¿Cuánta plata tenemos parada en la obra?">💰 ¿Cuánta plata tenemos parada?</button>
+      <details class="mas-funciones">
+        <summary>Más funciones</summary>
+        <button data-u="Juan Pérez" data-t="Necesito pa'l viernes 50 sacos de cemento, 30 planchas OSB 11 y 10 kilos de clavos de 3 pulgadas pa los moldajes del lote 2"><b>A</b> Stock parcial</button>
+        <button data-u="Luis Rojas" data-t="Mándenme 40 sacos de cemento pa los moldajes del lote 2 pa'l viernes"><b>B</b> Duplicado</button>
+        <button data-u="Carla Muñoz" data-t="Compara las cotizaciones de la SOL-0018"><b>C</b> Cotizaciones</button>
+        <button data-u="Pedro Soto" data-t="Saqué 20 sacos de cemento pa la tabiquería del bloque A"><b>E</b> Retiro a otra partida</button>
+      </details>
+    </div>
+    <form class="entrada" id="form-chat">
+      <input id="texto" autocomplete="off" placeholder="Escribe un mensaje">
+      <button type="submit" class="btn-enviar" aria-label="Enviar">➤</button>
+    </form>
+  </section>
+
+  <!-- EL AGENTE -->
+  <section class="panel panel-agente activo" id="p-agente">
+    <div class="panel-cab"><h2>El agente</h2><span class="en-linea"><span class="pulso"></span>Monitoreando</span></div>
+    <div class="plata" id="plata"></div>
+    <div class="bloque">
+      <h3>Qué necesito de ti <span class="contador" id="n-dec">0</span><span class="quien-decide">decide María González · administradora</span></h3>
+      <div id="decisiones" class="lista"></div>
+    </div>
+    <div class="bloque">
+      <h3>Qué detecté <span class="contador" id="n-al">0</span></h3>
+      <div id="alertas" class="lista"></div>
+    </div>
+    <details class="bloque mas-agente">
+      <summary>Lo que FAENA también hace</summary>
+      <div class="impacto" id="impacto"></div>
+      <ul class="monitoreo" id="monitoreo"></ul>
+    </details>
+  </section>
+
+  <!-- ACTIVIDAD + RECORRIDO -->
+  <section class="panel panel-actividad" id="p-actividad">
+    <div class="panel-cab"><h2>Qué hizo el agente</h2><button id="btn-auditoria" class="btn-mini" title="Verificar que el registro no fue alterado">🔒 Verificar registro</button></div>
+    <div id="auditoria" class="auditoria"></div>
+    <div class="feed" id="feed"></div>
+
+    <div class="bloque recorrido">
+      <h3>Recorrido inteligente</h3>
+      <p class="ayuda">Sube el video del recorrido (celular o cámara en el casco), o hazlo en vivo desde el iPhone.</p>
+      <form id="form-video" class="subir">
+        <label class="btn-archivo">📁 Elegir video<input type="file" id="video" accept="video/*" hidden></label>
+        <span id="nombre-video" class="nombre-archivo">ningún archivo</span>
+        <label class="zona-sel" title="Para las partes del video donde no se ve un cartel QR">Zona
+          <select id="zona-video"><option value="">según carteles QR</option></select></label>
+        <button type="submit" class="btn-primario">Analizar</button>
+      </form>
+      <p class="ayuda" id="tope-fotos"></p>
+      <a class="btn-secundario" href="/captura" target="_blank">📱 Recorrido en vivo (abrir en el iPhone)</a>
+      <div id="resultado-recorrido"></div>
+    </div>
+
+    <div class="bloque demo">
+      <h3>Controles de la demo</h3>
+      <div class="fila-botones">
+        <button id="btn-postergar"><b>D</b> Proveedor posterga OC-0004</button>
+        <button id="btn-recorrido-demo"><b>F</b> Recorrido de ejemplo</button>
+        <button id="btn-reset" class="peligro">↺ Reiniciar demo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATOS -->
+  <section class="panel panel-datos" id="p-datos">
+    <div class="panel-cab"><h2>Datos de la obra</h2><span class="etiqueta-sim">Datos simulados</span></div>
+    <div class="pestanas" id="pestanas">
+      <button data-t="solicitudes" class="activa">Solicitudes</button>
+      <button data-t="inventario">Inventario</button>
+      <button data-t="ordenes">Órdenes</button>
+      <button data-t="cotizaciones">Cotizaciones</button>
+      <button data-t="proveedores">Proveedores</button>
+      <button data-t="arriendos">Arriendos</button>
+    </div>
+    <div class="tabla-cont" id="tabla"></div>
+  </section>
+</main>
+
+<nav class="nav-movil">
+  <a href="/inventario" class="nav-link">📹<span>Inventario</span></a>
+  <button data-p="p-agente" class="activo">🤖<span>Agente</span><i id="badge-agente"></i></button>
+  <button data-p="p-actividad">⚡<span>Actividad</span></button>
+  <button data-p="p-datos">📊<span>Datos</span></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+<script src="/web/app.js?v=op3"></script>
+</body>
+</html>

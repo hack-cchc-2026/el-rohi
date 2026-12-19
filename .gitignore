@@ -1,0 +1,51 @@
+# --- Secretos: nunca en git
+.env
+*.pem
+*.key
+
+# --- Entornos y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.log
+
+# --- Pesos de modelos y datasets (se bajan con scripts/descargar_modelos.sh)
+apps/vision/modelo/*
+!apps/vision/modelo/README.md
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+
+# --- Datos de ejecución (privados: fotos de obra, videos, bases)
+apps/plataforma/datos/
+apps/vision/.vision/
+apps/vision/informes/
+apps/vision/muestras/*
+!apps/vision/muestras/README.md
+apps/studio/data/
+apps/studio/exports/
+apps/studio/datasets/
+apps/studio/studio.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# --- Medios y paquetes
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.heic
+*.zip
+# imágenes: solo las de documentación, explícitas
+*.jpg
+*.jpeg
+*.png
+*.webp
+!docs/plataforma/captura_panel.png

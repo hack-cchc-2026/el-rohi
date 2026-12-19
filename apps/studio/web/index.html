@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>FAENA Dataset Studio · Imágenes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/web/estilos.css"></head>
+<body>
+<script src="/web/comun.js"></script>
+<main>
+  <section class="card">
+    <h1>Importar imágenes</h1>
+    <p class="muted">Las fotos se copian sin modificar a <code>data/imagenes_originales/</code> y se identifican por su huella SHA-256 (una foto repetida no se duplica).
+      Los videos se convierten en cuadros (1 por segundo, máx. 200) del mismo grupo de escena, para que nunca se repartan entre entrenamiento y prueba.
+      Nada sale de este Mac.</p>
+    <form id="f-subir" class="fila">
+      <input type="file" id="archivos" multiple accept="image/*,video/*">
+      <input id="empresa" placeholder="Empresa"> <input id="obra" placeholder="Obra"> <input id="zona" placeholder="Zona">
+      <input id="categoria" placeholder="Categoría (p. ej. madera)"> <input id="grupo" placeholder="Grupo de escena (opcional)">
+      <button class="btn">Importar</button>
+    </form>
+    <form id="f-carpeta" class="fila" style="margin-top:8px">
+      <input id="carpeta" size="50" placeholder="/Users/…/carpeta con fotos (se importa sin mover ni modificar los archivos)">
+      <button class="btn sec">Importar carpeta</button>
+    </form>
+    <div id="estado-import"></div>
+  </section>
+  <section class="card">
+    <div class="fila"><h1 style="margin-right:auto">Imágenes <span id="total" class="muted"></span></h1>
+      <select id="fil-empresa"><option value="">Todas las empresas</option></select>
+      <select id="fil-obra"><option value="">Todas las obras</option></select>
+      <select id="fil-categoria"><option value="">Todas las categorías</option></select>
+      <select id="fil-estado"><option value="">Todos los estados</option>
+        <option>SIN_ETIQUETAR</option><option>EN_REVISION</option><option>ETIQUETADO</option><option>VALIDADO</option>
+        <option>RECHAZADO</option><option>REQUIERE_SEGUNDA_REVISION</option></select>
+      <input id="fil-q" placeholder="Buscar">
+    </div>
+    <div class="galeria" id="galeria"><span class="muted">Todavía no hay imágenes.</span></div>
+  </section>
+</main>
+<script>
+cabecera("/");
+const filtros = ["empresa", "obra", "categoria", "estado"];
+async function cargar() {
+  const p = new URLSearchParams();
+  filtros.forEach((k) => { const v = $(`#fil-${k}`).value; if (v) p.set(k, v); });
+  if ($("#fil-q").value) p.set("q", $("#fil-q").value);
+  const r = await api(`/api/v1/images?${p}`);
+  $("#total").textContent = `(${r.total})`;
+  for (const k of ["empresa", "obra", "categoria"]) {
+    const sel = $(`#fil-${k}`), actual = sel.value;
+    sel.innerHTML = sel.options[0].outerHTML + r.filtros[k].map((v) => `<option ${v === actual ? "selected" : ""}>${esc(v)}</option>`).join("");
+  }
+  $("#galeria").innerHTML = r.imagenes.map((i) => `<a class="mini" href="/anotar?id=${encodeURIComponent(i.id)}">
+      <img loading="lazy" src="/api/v1/images/${i.id}/thumb" alt="">
+      <div><b>${esc(i.id)}</b> <span class="etq ${i.estado}">${esc(i.estado)}</span><br>
+      <span class="muted">${esc(i.nombre_original)}<br>${esc([i.empresa, i.obra, i.zona].filter(Boolean).join(" · "))}
+      ${i.ancho}×${i.alto} · ${i.anotaciones} anotaciones</span></div></a>`).join("") || '<span class="muted">No hay imágenes con esos filtros.</span>';
+}
+filtros.forEach((k) => $(`#fil-${k}`).addEventListener("change", cargar));
+$("#fil-q").addEventListener("input", cargar);
+function resumen(r) {
+  return `Importadas: ${r.importadas.length} · ya existían: ${r.repetidas.length}` +
+    (r.videos?.length ? ` · videos: ${r.videos.map((v) => `${esc(v.nombre)} → ${v.importadas.length} cuadros`).join(", ")}` : "") +
+    (r.errores?.length ? `<br>Errores: ${r.errores.map(esc).join("<br>")}` : "");
+}
+$("#f-subir").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const u = pedirUsuario(); if (!u) return;
+  const fs = $("#archivos").files; if (!fs.length) return;
+  const fd = new FormData();
+  for (const f of fs) fd.append("archivos", f);
+  fd.append("usuario", u);
+  for (const [k, id] of [["empresa", "empresa"], ["obra", "obra"], ["zona", "zona"], ["categoria", "categoria"], ["grupo_escena", "grupo"]])
+    if ($(`#${id}`).value) fd.append(k, $(`#${id}`).value);
+  $("#estado-import").innerHTML = '<div class="aviso">Importando…</div>';
+  try { const r = await api("/api/v1/images/import", { method: "POST", body: fd }); $("#estado-import").innerHTML = `<div class="aviso ok">${resumen(r)}</div>`; }
+  catch (e) { $("#estado-import").innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
+  cargar();
+});
+$("#f-carpeta").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const u = pedirUsuario(); if (!u) return;
+  try {
+    const r = await api("/api/v1/images/import-folder", { method: "POST", json: { carpeta: $("#carpeta").value, usuario: u,
+      empresa: $("#empresa").value, obra: $("#obra").value, zona: $("#zona").value, categoria: $("#categoria").value } });
+    $("#estado-import").innerHTML = `<div class="aviso ok">${resumen(r)}</div>`;
+  } catch (e) { $("#estado-import").innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
+  cargar();
+});
+cargar();
+</script>
+</body></html>

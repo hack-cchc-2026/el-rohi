@@ -1,0 +1,5 @@
+[
+  { "telefono": "+56 9 0000 0001", "nombre": "Nombre Apellido", "rol": "jefe_terreno", "partida_habitual": "P-02" },
+  { "telefono": "+56 9 0000 0002", "nombre": "Otra Persona", "rol": "bodeguero" },
+  { "telefono": "+56 9 0000 0003", "nombre": "Tercera Persona", "rol": "administradora_obra" }
+]
