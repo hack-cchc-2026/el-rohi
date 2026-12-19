@@ -51,20 +51,48 @@ def handler(event, context):
     if event['requestContext']['http']['method']=='GET':
         if path=='/sw.js':
             return reply(Path('sw.js').read_bytes(),200,'application/javascript')
-        if path=='/acceso':
-            return reply(b"""<!doctype html><meta charset=utf-8><title>FAENA</title>
-            <p>Conectando con FAENA Vision en AWS...</p><script>
-            (async()=>{if(!location.hash)throw Error('Abre el enlace privado completo.')
-            await navigator.serviceWorker.register('/sw.js')
-            await navigator.serviceWorker.ready
-            location.replace('/camara'+location.hash)
-            })().catch(e=>document.querySelector('p').textContent=e.message)</script>""",200,'text/html; charset=utf-8')
-        if path in ('/','/camara'):
+        if path in ('/acceso','/','/camara') and not (
+                path=='/camara' and event.get('rawQueryString')=='ready=1'):
+            return reply(b"""<!doctype html><meta charset=utf-8>
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>FAENA Vision</title>
+            <main style="font:18px system-ui;color:#102838;margin:10vh auto;max-width:30em;padding:1em">
+            <h2>FAENA Vision</h2><p role="status">Conectando con AWS...</p>
+            <form hidden><label>Enlace privado de FAENA
+            <input type=password required autocomplete=off style="font:inherit;width:95%"></label>
+            <button style="background:#006e64;color:white;padding:1em;margin-top:1em;border:0">Ingresar</button></form></main>
+            <script>
+            const form=document.querySelector('form'), msg=document.querySelector('p')
+            const initial=location.hash.slice(1)
+            history.replaceState(null,'','/camara')
+            async function enter(value){
+              form.hidden=true
+              try {
+                const token=value||sessionStorage.access||''
+                if(!/^[a-f0-9]{64}$/.test(token))throw Error('Abre o pega el enlace privado completo para subir archivos.')
+                msg.textContent='Verificando acceso y preparando la carga...'
+                const response=await fetch('/v2/session',{method:'POST',headers:{'X-Vision':token}})
+                if(!response.ok)throw Error(response.status===403?'Enlace no vigente. Usa el enlace privado actual.':'AWS no responde. Intenta nuevamente.')
+                if(!navigator.serviceWorker)throw Error('Abre el enlace privado en Safari o Chrome.')
+                await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})
+                await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>
+                  setTimeout(()=>reject(Error('Carga no disponible. Abre el enlace en Safari o Chrome.')),15000))])
+                sessionStorage.access=token
+                location.replace('/camara?ready=1#'+token)
+              } catch(e){msg.textContent=e.message;form.hidden=false}
+            }
+            form.onsubmit=e=>{e.preventDefault();const field=form.querySelector('input')
+              const value=field.value.trim().split('#').pop();field.value='';enter(value)}
+            enter(initial)
+            </script>""",200,'text/html; charset=utf-8')
+        if path=='/camara':
             return reply(Path('plataforma.html').read_bytes(),200,'text/html; charset=utf-8')
         return reply({},404)
     h = event['headers']
     if not hmac.compare_digest(hashlib.sha256(h.get('x-vision','').encode()).hexdigest(),os.environ['DIGEST']):
         return reply({},403)
+    if path=='/v2/session':
+        return reply({'ready':True})
     body = event.get('body') or ''
     raw = base64.b64decode(body) if event.get('isBase64Encoded') else body.encode()
     if path=='/v2/list':

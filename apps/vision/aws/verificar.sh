@@ -9,7 +9,10 @@ post() {
   printf 'header = "X-Vision: %s"\n' "$(cat "$TOKEN_FILE")" |
     curl -fsS -K - -H "X-Id: ${id:-}" -H "X-Frame: ${frame:-0}" -H "Content-Type: application/json" --data-binary "$2" "$url/v2/$1"
 }
-curl -fsS "$url/camara" | cmp - ../plataforma.html
+curl -fsS "$url/camara" | grep -q '/v2/session'
+test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/v2/session")" = 403
+post session '{}' | jq -e '.ready'
+curl -fsS "$url/camara?ready=1" | cmp - ../plataforma.html
 curl -fsS "$url/sw.js" | cmp - sw.js
 test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/v2/list")" = 403
 list=$(post list '{}')
