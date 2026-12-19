@@ -30,6 +30,9 @@ def _get(nombre: str, defecto: str) -> str:
 # "demo" = sin IA (planificador por reglas, rotulado). "ia" = modelo de lenguaje real con tool calling.
 MODO = _get("FAENA_MODO", "demo").lower()
 ANTHROPIC_API_KEY = _get("ANTHROPIC_API_KEY", "")
+# Proveedor del agente de chat: "anthropic" (API directa, necesita ANTHROPIC_API_KEY) o "bedrock" (Converse API con
+# las credenciales AWS del .env o el perfil de AWS CLI). FAENA_BEDROCK_LLM_MODEL elige el modelo; si falta, usa el de visión.
+IA_PROVEEDOR = _get("FAENA_IA_PROVEEDOR", "anthropic").lower()
 LLM_MODELO = _get("FAENA_LLM_MODEL", "claude-sonnet-5-5")
 VISION_MODELO = _get("FAENA_VISION_MODEL", "claude-haiku-5-5")
 VISION_PROVEEDOR = _get("FAENA_VISION_PROVEEDOR", "mock").lower()  # mock | anthropic | bedrock
@@ -37,6 +40,7 @@ VISION_PROVEEDOR = _get("FAENA_VISION_PROVEEDOR", "mock").lower()  # mock | anth
 # (AWS_PROFILE, por ejemplo "faena"). El usuario o rol necesita el permiso bedrock:InvokeModel sobre el modelo.
 BEDROCK_REGION = _get("FAENA_BEDROCK_REGION", "us-east-2")
 BEDROCK_MODELO = _get("FAENA_BEDROCK_MODEL", "amazon.nova-lite-v1:0")
+BEDROCK_LLM_MODELO = _get("FAENA_BEDROCK_LLM_MODEL", "") or BEDROCK_MODELO
 # Control de gasto de la visión: fotos que se envían a la IA por zona y por recorrido, y su tamaño (lado mayor, px).
 VISION_FOTOS_ZONA = int(_get("FAENA_VISION_FOTOS_ZONA", "8"))
 VISION_FOTOS_RECORRIDO = int(_get("FAENA_VISION_FOTOS_RECORRIDO", "60"))
@@ -107,12 +111,19 @@ def etiqueta_vision() -> str:
 
 
 def modo_ia_activo() -> bool:
-    return MODO == "ia" and bool(ANTHROPIC_API_KEY)
+    if MODO != "ia":
+        return False
+    return IA_PROVEEDOR == "bedrock" or bool(ANTHROPIC_API_KEY)
+
+
+def llm_modelo() -> str:
+    """Modelo del agente de chat: es el que se registra en el gasto de IA."""
+    return BEDROCK_LLM_MODELO if IA_PROVEEDOR == "bedrock" else LLM_MODELO
 
 
 def etiqueta_modo() -> str:
     if modo_ia_activo():
-        return f"IA activa – {LLM_MODELO}"
+        return f"IA activa – {'Amazon Bedrock · ' if IA_PROVEEDOR == 'bedrock' else ''}{llm_modelo()}"
     if MODO == "ia":
         return "Modo demo – sin IA (falta ANTHROPIC_API_KEY)"
     return "Modo demo – sin IA"

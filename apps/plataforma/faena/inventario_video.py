@@ -71,21 +71,83 @@ Responde SOLO con JSON válido, sin texto adicional:
 {{"fotos": [{{"i": 0, "cartel": "texto del cartel o null"}}]}}"""
 
 PROMPT_CONTEO = """Recibes {n} fotos en orden de la sala "{sala}", tomadas de un video que recorre la sala.
-El MISMO objeto puede aparecer en varias fotos: cuéntalo UNA sola vez. Recorre las fotos en orden y fíjate en la
-posición de cada objeto para no repetirlo.
+Haz un inventario SOLO de los objetos que se ven claramente en las fotos.
 
-Cuenta los objetos visibles. Usa preferentemente estos nombres: {catalogo}.
-Si ves algo relevante que no está en la lista, usa un nombre corto en español.
+Reglas estrictas:
+- NUNCA deduzcas objetos por el tipo de sala. Que la sala se llame "{sala}" no significa que tenga lo que suele
+  tener una sala así: si no ves el objeto con claridad en una foto, NO lo incluyas.
+- Si dudas de qué es un objeto, o solo se ve una parte que no permite reconocerlo, déjalo fuera.
+- El MISMO objeto puede aparecer en varias fotos: cuéntalo UNA sola vez (fíjate en su posición).
+- No extrapoles lo que podría haber fuera de cuadro.
+- Una lista vacía es una respuesta válida.
 
-Reglas:
-- Cuenta solo lo que se ve. No extrapoles lo que podría haber fuera de cuadro.
-- cantidad: número entero de unidades visibles.
-- confianza: "alta" | "media" | "baja" (baja si el objeto está tapado o la foto es borrosa).
-- ubicacion: dónde está dentro de la sala, en pocas palabras (p. ej. "junto a la ventana", "pared del fondo").
-- fotos: índices (desde 0) de las fotos donde aparece.
+Usa preferentemente estos nombres: {catalogo}. Si ves algo relevante que no está en la lista, usa un nombre corto en español.
+
+Por cada objeto:
+- cantidad: número entero de unidades que se ven.
+- confianza: "alta" (se ve completo y nítido) | "media" | "baja" (tapado, borroso o dudoso).
+- ubicacion: dónde está dentro de la sala, en pocas palabras.
+- fotos: índices (desde 0) de TODAS las fotos donde se ve. Obligatorio.
 
 Responde SOLO con JSON válido, sin texto adicional:
 {{"sala": "{sala}", "objetos": [{{"tipo": "...", "cantidad": 0, "confianza": "...", "ubicacion": "...", "fotos": [0]}}]}}"""
+
+PROMPT_VERIFICACION = """Recibes {n} fotos de la sala "{sala}". Para cada objeto de la lista responde si en ESTAS fotos
+se ve con claridad al menos uno. Responde "si" solo si lo ves con certeza en alguna foto; si no se ve, si está
+dudoso o si solo lo supondrías por el tipo de sala, responde "no". No te dejes llevar por el nombre de la sala.
+
+Objetos: {objetos}
+
+Responde SOLO con JSON válido, sin texto adicional:
+{{"verificacion": [{{"tipo": "...", "visible": "si" | "no", "fotos": [0]}}]}}"""
+
+TOKENS_VERIFICACION = 1500
+
+
+def filtrar_objetos(objetos: list[dict], n_fotos: int) -> tuple[list[dict], list[dict]]:
+    """Primer filtro (sin IA): fuera los de confianza baja y los sin foto válida. Los vistos en una sola foto
+    solo quedan si la confianza es alta. Devuelve (aceptados, descartados con motivo)."""
+    aceptados, descartados = [], []
+    for o in objetos:
+        fotos = sorted({i for i in (o.get("fotos") or []) if isinstance(i, int) and 0 <= i < n_fotos})
+        o["fotos"] = fotos
+        conf = str(o.get("confianza", "")).lower()
+        motivo = None
+        if conf == "baja":
+            motivo = "confianza baja"
+        elif not fotos:
+            motivo = "sin foto que lo muestre"
+        elif len(fotos) == 1 and n_fotos > 1 and conf != "alta":
+            motivo = "visto en una sola foto"
+        (descartados if motivo else aceptados).append({**o, **({"motivo": motivo} if motivo else {})})
+    return aceptados, descartados
+
+
+def verificar(motor, imagenes: list, sala: str, objetos: list[dict], gasto) -> tuple[list[dict], list[dict]]:
+    """Segunda pasada: pregunta sí o no por cada objeto, mostrando solo las fotos que el conteo citó."""
+    if not objetos:
+        return [], []
+    citadas = sorted({i for o in objetos for i in o["fotos"]})
+    pos = {k: j for j, k in enumerate(citadas)}
+    lista = "; ".join(f'{o["tipo"]} (fotos {", ".join(str(pos[i]) for i in o["fotos"])})' for o in objetos)
+    try:
+        res = motor.consultar([imagenes[i] for i in citadas],
+                              PROMPT_VERIFICACION.format(n=len(citadas), sala=sala, objetos=lista),
+                              max_tokens=TOKENS_VERIFICACION)
+    except Exception:
+        return objetos, []          # si la verificación falla, queda el conteo ya filtrado
+    gasto.sumar(res.pop("_uso", {}) or {}, fotos=len(citadas))
+    vistos = {}
+    for v in res.get("verificacion", []) if isinstance(res.get("verificacion"), list) else []:
+        if isinstance(v, dict) and v.get("tipo"):
+            vistos[_norm(str(v["tipo"]))] = _norm(str(v.get("visible", ""))) in ("si", "sí", "yes", "true")
+    aceptados, descartados = [], []
+    for o in objetos:
+        if vistos.get(_norm(o["tipo"])) is True:
+            aceptados.append(o)
+        else:
+            descartados.append({**o, "motivo": "no confirmado en la verificación"})
+    return aceptados, descartados
 
 
 # ------------------------------------------------------------------------------------------ funciones puras
@@ -331,9 +393,13 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
                                   max_tokens=TOKENS_CONTEO)
             gasto.sumar(res.pop("_uso", {}) or {}, fotos=len(elegidas))
             objetos = [o for o in res.get("objetos", []) if isinstance(o, dict) and o.get("tipo")]
+            objetos, descartados = filtrar_objetos(objetos, len(elegidas))
+            if modelo != "mock":
+                objetos, no_vistos = verificar(motor, [fotos[k] for k in elegidas], sala, objetos, gasto)
+                descartados += no_vistos
             error = None
         except Exception as e:  # una sala fallida no detiene el resto
-            objetos, error = [], str(e)[:300]
+            objetos, descartados, error = [], [], str(e)[:300]
         evidencias = []
         for n, k in enumerate(elegidas):
             archivo = f"{_norm(sala).replace(' ', '_') or 'sala'}_{n:02d}.jpg"
@@ -343,7 +409,9 @@ def analizar(db: DB, motor, ruta_video: Path, nombre: str, iid: str | None = Non
             o["fotos_url"] = [f"/inventarios/{iid}/{evidencias[i]}" for i in (o.get("fotos") or [])
                               if isinstance(i, int) and 0 <= i < len(evidencias)]
         salas[sala] = {"objetos": objetos, "fotos": [f"/inventarios/{iid}/{e}" for e in evidencias],
-                       "segundos": [tiempos[k] for k in idxs], **({"error": error} if error else {})}
+                       "segundos": [tiempos[k] for k in idxs],
+                       "descartados": [{"tipo": o.get("tipo"), "cantidad": o.get("cantidad"), "motivo": o.get("motivo")}
+                                       for o in descartados], **({"error": error} if error else {})}
 
     inv = {
         "id": iid, "nombre": nombre or iid, "fecha": datetime.now().isoformat(timespec="seconds"),
@@ -386,7 +454,7 @@ class MotorDemo:
             cantidad = max(0, cantidad + self.azar.choice((0, 0, 0, -1, 1)))
             if cantidad:
                 objetos.append({"tipo": tipo, "cantidad": cantidad, "confianza": "media",
-                                "ubicacion": "ejemplo (modo demo)", "fotos": [0]})
+                                "ubicacion": "ejemplo (modo demo)", "fotos": [0, 1]})
         return {"sala": sala, "objetos": objetos}
 
 

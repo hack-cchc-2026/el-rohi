@@ -1,4 +1,5 @@
 """Inventario por video: carteles → salas, conteo por sala y comparación entre dos videos (sin llamar a la IA real)."""
+import re
 import cv2
 import numpy as np
 import pytest
@@ -80,6 +81,9 @@ class MotorFalso:
             n0 = sum(n for n, t in self.llamadas[:-1] if "Para CADA" in t)
             fotos = [{"i": i, "cartel": {1: "Baño", 6: "Sala de trabajo"}.get(n0 + i)} for i in range(len(imagenes))]
             return {"fotos": fotos, "_uso": uso}
+        if "verificacion" in texto:     # segunda pasada: confirma todo lo contado
+            tipos = re.findall(r"(\w+) \(fotos", texto)
+            return {"verificacion": [{"tipo": t, "visible": "si"} for t in tipos], "_uso": uso}
         if '"BAÑO"' in texto:
             return {"sala": "BAÑO", "objetos": [{"tipo": "lavamanos", "cantidad": 2, "confianza": "alta", "fotos": [0]}], "_uso": uso}
         return {"sala": "SALA DE TRABAJO", "objetos": [{"tipo": "silla", "cantidad": 4, "confianza": "media", "fotos": [0, 1]}], "_uso": uso}
@@ -107,7 +111,7 @@ def test_analizar_video_cuenta_por_sala_y_registra_gasto(entorno):
     assert set(inv["salas"]) == {"BAÑO", "SALA DE TRABAJO"}
     assert inv["salas"]["BAÑO"]["objetos"][0]["cantidad"] == 2
     assert inv["sin_sala_seg"] == [0.0]                        # antes del primer cartel
-    assert inv["gasto"]["llamadas"] == 2 + 2                     # 2 tandas de carteles + 2 salas
+    assert inv["gasto"]["llamadas"] == 2 + 2 + 2                 # 2 tandas de carteles + 2 salas + 2 verificaciones
     assert inv["gasto"]["usd"] > 0
     assert d.uno("SELECT COUNT(*) n FROM uso_ia WHERE origen='inventario'")["n"] == 1
     assert INV.cargar(inv["id"])["nombre"] == "Video 1"
