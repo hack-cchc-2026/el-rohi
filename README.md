@@ -4,6 +4,11 @@
 **FAENA** lo detecta (recorridos en video, cámaras fijas, conversaciones con el equipo) y lo traduce a pesos y a acciones:
 reponer, devolver un arriendo, frenar una compra o investigar una pérdida.
 
+## Foco del demo (desde el 19/12/2026)
+
+El demo se limita a una cosa: **el recorrido del jefe de terreno con la cámara del celular**. El agente identifica los materiales de cada partida, dice si están o no y los cuenta, vinculado a las partidas del presupuesto, la carta Gantt y el Last Planner.
+Especificación completa, con lo que ya funciona y lo que falta: [`docs/especificacion_demo.md`](docs/especificacion_demo.md). Datos de la obra: [`datos/`](datos/README.md).
+
 ## Las tres aplicaciones
 
 | App | Carpeta | Puerto (lanzador) | Qué hace |
@@ -65,6 +70,7 @@ Detalle: [`docs/ESTADO.md`](docs/ESTADO.md) · Modelos y licencias: [`docs/MODEL
 apps/plataforma   agente, herramientas, recorrido, inventario por video, panel web, tests
 apps/vision       detector, segmentos, conteo de tablas, seguimiento, portal, tests (modelo/ se descarga)
 apps/studio       API de dataset, anotador, conteo ciego, comparación, catálogo, puente, tests
-docs/             estado, modelos y licencias, y la documentación de cada app
-scripts/          descargar modelos, preparar el dataset de ladrillos, correr tests
+datos/            materiales, partidas, vínculo material-partida y carta Gantt de la obra del demo
+docs/             especificación del demo, estado, modelos y licencias, y la documentación de cada app
+scripts/          descargar modelos, preparar el dataset de ladrillos, generar la carta Gantt, correr tests
 ```
