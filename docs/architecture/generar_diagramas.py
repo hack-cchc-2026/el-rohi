@@ -489,9 +489,8 @@ def cuerpo_arquitectura(c: Lienzo):
 def arquitectura_actual() -> Lienzo:
     """Versión simple de lo implementado: los pasos principales, sin el detalle de cada decisión (ese va en Flujo IA)."""
     c = Lienzo(3840, 2160, "Arquitectura actual")
-    encabezado(c, "FAENA AI | Arquitectura actual",
+    encabezado(c, "ROHI | Arquitectura actual",
                "Del video del recorrido al resultado por partida · verificado el 20/12/2026 en el código y en AWS (solo lectura)")
-    c.leyenda(3150, 30)
     K = dict(s=150, tt=38, ts=28)
     # fuera de AWS
     c.caja(40, 215, 400, 1895, "", "externo", relleno="#F3F5F8")
@@ -501,7 +500,7 @@ def arquitectura_actual() -> Lienzo:
     hum = c.nodo(240, 1590, "persona", "Jefe de terreno", ["revisa y cuenta", "lo dudoso"], num=8, **K)
     # 1 · ingreso
     c.caja(480, 215, 3320, 430, "Ingreso · PC de la obra (fuera de AWS)", "punteado", tam=32)
-    pla = c.nodo(1550, 285, "plataforma", "FAENA Plataforma", ["recibe el video (wifi o túnel)"], num=1, **K)
+    pla = c.nodo(1550, 285, "plataforma", "Plataforma ROHI", ["recibe el video (wifi o túnel)"], num=1, **K)
     ocv = c.nodo(2200, 285, "video", "OpenCV", ["saca las fotos del video"], num=2, **K)
     dat = c.nodo(3300, 285, "datos", "Datos de obra", ["Gantt · 41 materiales · OC"], num=3, **K)
     c.linea([(tel["r"] + 10, tel["cy"]), (pla["l"] - 14, pla["cy"])], etiqueta="video del recorrido", pos=(900, tel["cy"] - 16), tam=26)
@@ -581,7 +580,7 @@ SERVICIOS = [
 
 def arquitectura_propuesta() -> Lienzo:
     c = Lienzo(4480, 2520, "Arquitectura propuesta")
-    encabezado(c, "FAENA AI | Arquitectura propuesta · lo implementado y la evolución tecnológica",
+    encabezado(c, "ROHI | Arquitectura propuesta · lo implementado y la evolución tecnológica",
                "Lo de arriba está verificado (20/12/2026). El bloque 4 es propuesta: nada de eso está operativo.")
     c.leyenda(3150, 30)
     cuerpo_arquitectura(c)
@@ -606,7 +605,7 @@ def arquitectura_propuesta() -> Lienzo:
 # ====================================================================================== flujo de IA
 def flujo_ia() -> Lienzo:
     c = Lienzo(3840, 2160, "Flujo IA")
-    encabezado(c, "FAENA AI | Flujo de la inteligencia artificial · modelos, decisiones y consenso",
+    encabezado(c, "ROHI | Flujo de la inteligencia artificial · modelos, decisiones y consenso",
                "Modelos en Amazon Bedrock, región us-east-2. El LLM decide; Python calcula; cada paso queda registrado.")
     c.leyenda(3150, 30)
 
