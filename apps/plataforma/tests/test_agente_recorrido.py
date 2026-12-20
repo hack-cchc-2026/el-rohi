@@ -155,7 +155,7 @@ def test_agente_completo_con_bedrock_falso(tmp_path, video, monkeypatch):
     assert "<thinking>" not in rec.pasos[0]["justificacion"]
     lad = next(f for f in rec.resultado["filas"] if f["codigo"] == "M-047")
     # La foto 1 se verificó a ciegas (150 con confianza .9): gana esa vista; el material inventado se descartó.
-    assert (lad["estado"], lad["contado"]) == ("Está", 150)
+    assert (lad["estado"], lad["contado"]) == ("Está", 135)     # mediana de 120 (visión) y 150 (segunda opinión)
     assert not any("inventado" in str(f) for f in rec.fotogramas)
     eventos = db.q("SELECT herramienta FROM eventos WHERE sesion=?", (rec.id,))
     assert len(eventos) == 5
@@ -202,3 +202,10 @@ def test_foto_que_falla_no_detiene_el_recorrido(tmp_path, video, monkeypatch):
 def test_otro_material_sin_detalle_se_descarta():
     assert O.validar_observacion({"familia": "otro_material", "confianza": .9, "evidencia": "algo"}) is None
     assert O.validar_observacion({"familia": "otro_material", "confianza": .9, "evidencia": "x", "detalle": "andamio"})
+
+
+def test_conteo_consenso_mediana_y_dudoso():
+    assert O.conteo_consenso({"a": 12, "b": 30, "c": 1}) == {"cantidad": 12, "dudoso": True}
+    assert O.conteo_consenso({"a": 8, "b": 8, "c": None}) == {"cantidad": 8, "dudoso": False}
+    assert O.conteo_consenso({"a": None, "b": 0}) == {"cantidad": None, "dudoso": False}
+    assert O.conteo_consenso({"a": 7, "b": None}) == {"cantidad": 7, "dudoso": True}     # un solo conteo
