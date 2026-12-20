@@ -487,11 +487,58 @@ def cuerpo_arquitectura(c: Lienzo):
 
 
 def arquitectura_actual() -> Lienzo:
+    """Versión simple de lo implementado: los pasos principales, sin el detalle de cada decisión (ese va en Flujo IA)."""
     c = Lienzo(3840, 2160, "Arquitectura actual")
-    encabezado(c, "FAENA AI | Arquitectura actual · del video del recorrido al resultado por partida",
-               "Verificado el 20/12/2026 en el código (main 501a3c5) y en la cuenta AWS con consultas de solo lectura")
+    encabezado(c, "FAENA AI | Arquitectura actual",
+               "Del video del recorrido al resultado por partida · verificado el 20/12/2026 en el código y en AWS (solo lectura)")
     c.leyenda(3150, 30)
-    cuerpo_arquitectura(c)
+    K = dict(s=150, tt=38, ts=28)
+    # fuera de AWS
+    c.caja(40, 215, 400, 1895, "", "externo", relleno="#F3F5F8")
+    c.texto(240, 262, "Terreno", 30, GRIS, True)
+    tel = c.nodo(240, 285, "telefono", "iPhone", ["graba el recorrido"], **K)
+    cel = c.nodo(240, 950, "telefono", "Celular", ["Vision web"], **K)
+    hum = c.nodo(240, 1590, "persona", "Jefe de terreno", ["revisa y cuenta", "lo dudoso"], num=8, **K)
+    # 1 · ingreso
+    c.caja(480, 215, 3320, 430, "Ingreso · PC de la obra (fuera de AWS)", "punteado", tam=32)
+    pla = c.nodo(1550, 285, "plataforma", "FAENA Plataforma", ["recibe el video (wifi o túnel)"], num=1, **K)
+    ocv = c.nodo(2200, 285, "video", "OpenCV", ["saca las fotos del video"], num=2, **K)
+    dat = c.nodo(3300, 285, "datos", "Datos de obra", ["Gantt · 41 materiales · OC"], num=3, **K)
+    c.linea([(tel["r"] + 10, tel["cy"]), (pla["l"] - 14, pla["cy"])], etiqueta="video del recorrido", pos=(900, tel["cy"] - 16), tam=26)
+    c.linea([(pla["r"] + 10, pla["cy"]), (ocv["l"] - 14, ocv["cy"])])
+    # 2 · AWS
+    c.caja(480, 690, 3200, 770, "AWS Cloud", "aws")
+    c.logo_aws(480, 690, "AWS Cloud · Ohio (us-east-2)")
+    c.caja(1230, 790, 2410, 640, "Amazon Bedrock", "teal", tam=30, color_titulo=TEAL, icono="ia")
+    pln = c.nodo(1550, 880, "agente", "Amazon Nova Pro", ["planifica: decide qué", "herramienta usar"], num=4, **K)
+    vis = c.nodo(2200, 880, "ia", "Amazon Nova Pro", ["identifica los materiales"], num=5, **K)
+    qw = c.nodo(3150, 880, "ia", "Qwen3 VL 235B", ["verifica a ciegas", "y cuenta dos veces"], num=6, **K)
+    c.linea([(pla["cx"], pla["tb"] + 6), (pla["cx"], pln["t"] - 6)])
+    c.linea([(ocv["cx"], ocv["tb"] + 6), (ocv["cx"], vis["t"] - 6)], etiqueta="fotos", pos=(2225, 745), ancla="start", tam=26)
+    c.linea([(pln["r"] + 10, pln["cy"]), (vis["l"] - 14, vis["cy"])], etiqueta="orquesta", pos=(1875, pln["cy"] - 18), tam=26)
+    c.linea([(vis["r"] + 10, vis["cy"]), (qw["l"] - 14, qw["cy"])], etiqueta="lo dudoso", pos=(2675, vis["cy"] - 18), tam=26)
+    # ruta paralela, resumida
+    c.caja(520, 790, 670, 640, "Ruta paralela · Vision serverless", "pendiente", tam=26)
+    for i, (t, n) in enumerate([("apigw", "API Gateway"), ("lambda", "Lambda"), ("sfn", "Step Functions"),
+                                ("s3", "Amazon S3"), ("ddb", "DynamoDB"), ("ia", "Nova Lite · Qwen · Gemma")]):
+        cx, top = 640 + (i % 3) * 215, 870 + (i // 3) * 250
+        c.icono(t, cx, top + 45, 90)
+        for j, l in enumerate(n.split(" · ") if t == "ia" else [n]):
+            c.texto(cx, top + 125 + j * 28, l, 24, NAVY, True)
+    c.texto(855, 1400, "desplegada, sin validar", 24, NARANJO, True)
+    c.linea([(cel["r"] + 10, cel["cy"]), (516, cel["cy"])], doble=True)
+    # 3 · resultados
+    c.caja(480, 1505, 3320, 605, "Resultados · PC de la obra (fuera de AWS)", "punteado", tam=32)
+    con = c.nodo(3150, 1590, "proc", "Python · consolida", ["mediana de 4 conteos", "sin sumar tomas repetidas"], num=7, estado="pendiente", **K)
+    inf = c.nodo(2350, 1590, "documento", "Informe por partida", ["Está · Revisar · No observado"], **K)
+    das = c.nodo(1550, 1590, "monitor", "Dashboard /agente", ["pasos en vivo y fotos"], **K)
+    c.linea([(qw["cx"], qw["tb"] + 6), (con["cx"], con["t"] - 26)])
+    c.linea([(con["l"] - 10, con["cy"]), (inf["r"] + 14, inf["cy"])])
+    c.linea([(inf["l"] - 10, inf["cy"]), (das["r"] + 14, das["cy"])])
+    c.linea([(pln["cx"], pln["tb"] + 6), (das["cx"], das["t"] - 6)], etiqueta="explica el resultado", pos=(1580, 1300), ancla="start", tam=26)
+    c.linea([(das["l"] - 10, das["cy"]), (hum["r"] + 14, hum["cy"])])
+    c.linea([(dat["r"] + 10, dat["cy"]), (3745, dat["cy"]), (3745, 2060), (inf["cx"], 2060), (inf["cx"], inf["tb"] + 8)],
+            etiqueta="cruce con el plan de la semana (Gantt y OC)", pos=(3000, 2045), tam=26)
     return c
 
 

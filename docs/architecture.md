@@ -5,7 +5,7 @@ Revisado el 20/12/2026 contra el código de `main` (commit `501a3c5`, PR 1 a 18)
 
 | Archivo | Qué muestra |
 |---|---|
-| [`architecture/FAENA_AI_Arquitectura_Actual.png`](architecture/FAENA_AI_Arquitectura_Actual.png) | Lo implementado hoy (3840 × 2160) |
+| [`architecture/FAENA_AI_Arquitectura_Actual.png`](architecture/FAENA_AI_Arquitectura_Actual.png) | Lo implementado hoy, en versión simple: 8 pasos (3840 × 2160). El detalle de cada decisión está en el flujo de IA |
 | [`architecture/FAENA_AI_Arquitectura_Propuesta.png`](architecture/FAENA_AI_Arquitectura_Propuesta.png) | Lo implementado, los servicios AWS consultados y la evolución propuesta (4480 × 2520) |
 | [`architecture/FAENA_AI_Flujo_IA.png`](architecture/FAENA_AI_Flujo_IA.png) | Cada modelo, qué recibe, qué hace, qué entrega y a quién (3840 × 2160) |
 | [`architecture/FAENA_AI_Arquitectura.svg`](architecture/FAENA_AI_Arquitectura.svg) | Versión vectorial de la arquitectura completa |
