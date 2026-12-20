@@ -1,6 +1,9 @@
-# FAENA · Agente de recorrido de obra
+# ROHI, Inteligencia Operacional Constructiva
 
-**Hackathon CChC 2026 · track "Agentes para La Obra"**
+**Equipo El Rohi · Hack 2026 CChC (18 al 20 de diciembre de 2026) · track "Agentes para La Obra"**
+
+Agente de recorrido de obra. En el código el sistema se llama FAENA (carpetas, variables `FAENA_*`).
+Arquitectura y diagramas: [`docs/architecture.md`](docs/architecture.md).
 
 El jefe de terreno camina la obra con la cámara del celular. El agente de IA de FAENA mira el video y le dice, partida por
 partida de la semana, **qué materiales están, cuáles no se vieron y cuántos hay**, con la foto como evidencia.

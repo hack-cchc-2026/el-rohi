@@ -489,7 +489,7 @@ def cuerpo_arquitectura(c: Lienzo):
 def arquitectura_actual() -> Lienzo:
     """Versión simple de lo implementado: los pasos principales, sin el detalle de cada decisión (ese va en Flujo IA)."""
     c = Lienzo(3840, 2160, "Arquitectura actual")
-    encabezado(c, "ROHI | Arquitectura actual",
+    encabezado(c, "ROHI, Inteligencia Operacional Constructiva | Arquitectura actual",
                "Del video del recorrido al resultado por partida · verificado el 20/12/2026 en el código y en AWS (solo lectura)")
     K = dict(s=150, tt=38, ts=28)
     # fuera de AWS
@@ -580,8 +580,8 @@ SERVICIOS = [
 
 def arquitectura_propuesta() -> Lienzo:
     c = Lienzo(4480, 2520, "Arquitectura propuesta")
-    encabezado(c, "ROHI | Arquitectura propuesta · lo implementado y la evolución tecnológica",
-               "Lo de arriba está verificado (20/12/2026). El bloque 4 es propuesta: nada de eso está operativo.")
+    encabezado(c, "ROHI, Inteligencia Operacional Constructiva | Arquitectura propuesta",
+               "Lo implementado está verificado (20/12/2026). El bloque 4 es propuesta: nada de eso está operativo.")
     c.leyenda(3150, 30)
     cuerpo_arquitectura(c)
     # servicios consultados
@@ -605,8 +605,8 @@ def arquitectura_propuesta() -> Lienzo:
 # ====================================================================================== flujo de IA
 def flujo_ia() -> Lienzo:
     c = Lienzo(3840, 2160, "Flujo IA")
-    encabezado(c, "ROHI | Flujo de la inteligencia artificial · modelos, decisiones y consenso",
-               "Modelos en Amazon Bedrock, región us-east-2. El LLM decide; Python calcula; cada paso queda registrado.")
+    encabezado(c, "ROHI, Inteligencia Operacional Constructiva | Flujo de la IA",
+               "Modelos, decisiones y consenso · Amazon Bedrock us-east-2 · el LLM decide, Python calcula y cada paso queda registrado")
     c.leyenda(3150, 30)
 
     # --------------------------------------------------- ruta A
