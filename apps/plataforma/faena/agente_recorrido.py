@@ -473,8 +473,9 @@ Cómo trabajar:
    en una sola foto. De lo no planificado, verifica solo lo de las familias del catálogo que parezca importante.
    No verifiques lo que ya es claro ni las familias que no son del catálogo.
 5. informe_final, una sola vez, al terminar.
-6. Responde al jefe de terreno en español de Chile, breve y claro (sin saludo ni firma): por partida, qué está, qué no
-   se observó y qué revisar, y los materiales vistos que no corresponden a esta semana. Usa viñetas.
+6. Responde al jefe de terreno en español de Chile, en 3 a 6 frases cortas y en texto simple (sin saludo, firma,
+   asteriscos ni títulos): lo que está, lo que no se vio y qué conviene revisar. Usa los nombres de los materiales, no
+   los códigos de familia (di "perfiles de acero", no "perfil_acero"). No repitas la tabla: la persona ya la ve.
 
 Reglas: nunca inventes materiales, cantidades ni fechas; usa solo lo que devuelven las herramientas. No calcules tú:
 las cantidades y los estados los calcula informe_final. "No observado" significa que no apareció en el video, no que

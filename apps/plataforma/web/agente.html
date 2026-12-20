@@ -52,14 +52,16 @@
 </style>
 </head>
 <body>
-<header><div class="logo">F</div><div><h1>Agente del recorrido</h1><div class="sub">Obra Corinto · materiales por partida</div></div></header>
+<header><div class="logo">F</div><div><h1>Agente del recorrido</h1><div class="sub">Obra Corinto · qué materiales hay en obra para las partidas de la semana</div></div></header>
 <main>
   <section class="card">
-    <h2>1. Grabar el recorrido</h2>
+    <h2>1. Graba el recorrido</h2>
+    <p class="suave" style="margin-top:0">Camina la obra con la cámara apuntando a los acopios. El agente revisa la carta Gantt
+      de esa semana, mira el video y te dice, partida por partida, qué materiales están y cuántos hay.</p>
     <div class="fila" style="margin-bottom:12px">
-      <div><label for="fecha">Fecha del recorrido</label><input type="date" id="fecha"></div>
-      <div><label for="modo">Quién decide los pasos</label>
-        <select id="modo"><option value="agente">Agente IA (planifica)</option><option value="secuencia">Secuencia fija (respaldo, sin planificador)</option></select></div>
+      <div><label for="fecha">Semana que quieres revisar</label><input type="date" id="fecha"></div>
+      <div><label for="modo">Modo</label>
+        <select id="modo"><option value="agente">Agente IA</option><option value="secuencia">Respaldo (pasos fijos)</option></select></div>
     </div>
     <div class="suave" id="notaFecha"></div>
     <div class="fila" style="margin-top:10px">
@@ -73,24 +75,24 @@
   </section>
 
   <section class="card" id="cardPasos" hidden>
-    <h2>2. El agente trabajando</h2>
+    <h2 id="tituloPasos">2. El agente está trabajando</h2>
     <p class="suave" id="infoModelos"></p>
     <ol class="pasos" id="pasos"></ol>
     <p id="estadoAgente" class="suave"></p>
   </section>
 
   <section class="card" id="cardResultado" hidden>
-    <h2>3. Resultado por partida</h2>
+    <h2>3. Qué encontró</h2>
     <p class="suave" id="semana"></p>
     <div class="resumen" id="resumen"></div>
-    <h3>Lo que dice el agente</h3>
+    <h3>En resumen</h3>
     <div class="explica" id="explicacion"></div>
-    <h3>Detalle</h3>
+    <h3>Partida por partida</h3>
     <div style="overflow-x:auto"><table id="tabla"></table></div>
-    <h3>Visto, pero no planificado esta semana</h3>
+    <h3>También vio (no se usa esta semana)</h3>
     <div style="overflow-x:auto"><table id="fuera"></table></div>
     <p class="suave">«No observado» quiere decir que no apareció en el video, no que falte en la obra. Las cantidades son
-      lo que se ve en una sola foto (no se suman tomas repetidas) y son estimaciones del modelo, no un conteo verificado.</p>
+      lo que se ve en la mejor foto (no se suman tomas repetidas) y son una estimación: cuando la IA no está segura, lo dice.</p>
   </section>
 
   <section class="card">
@@ -105,8 +107,11 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dmy = iso => iso ? iso.slice(0,10).split('-').reverse().join('/') : '';
 const num = n => n == null ? '—' : Number(n).toLocaleString('es-CL');
-const NOMBRES = {ver_plan: 'Revisar la carta Gantt de la semana', preparar_fotogramas: 'Sacar fotos del video',
-  analizar_fotogramas: 'Mirar las fotos', verificar_material: 'Segunda opinión', informe_final: 'Armar el resultado por partida'};
+const NOMBRES = {ver_plan: 'Revisa qué partidas tocan esta semana', preparar_fotogramas: 'Saca fotos del video',
+  analizar_fotogramas: 'Mira las fotos', verificar_material: 'Pide una segunda opinión y cuenta', informe_final: 'Arma el resultado por partida'};
+const FAM = {pino: 'madera de pino', hormigon: 'hormigón', tineta_pintura: 'tinetas de pintura', malla_sombra: 'malla sombra',
+  arido_granel: 'áridos', plancha_acero: 'planchas de acero', perfil_acero: 'perfiles de acero', pernos_tuercas_golillas: 'pernos',
+  separadores: 'separadores', malla_acma: 'malla ACMA', sacos: 'sacos', ladrillo: 'ladrillos', fitting_pvc: 'fittings de PVC'};
 const INICIO_OBRA = '2027-01-04', FIN_OBRA = '2027-07-01';
 let actual = null, timer = null;
 
@@ -156,16 +161,17 @@ async function consultar() {
 
 function pintar(r) {
   const m = r.modelos || {};
-  $('infoModelos').textContent = (r.modo === 'agente' ? `Planifica: ${m.agente}` : 'Secuencia fija (sin LLM planificador)')
-    + ` · Visión: ${m.vision} · Segunda opinión: ${m.verificacion} · Amazon Bedrock`;
+  $('infoModelos').textContent = r.modo === 'agente' ? 'IA de Amazon Bedrock · Nova Pro + Qwen'
+    : 'Modo respaldo: pasos fijos, sin IA que planifique · Amazon Bedrock';
   $('pasos').innerHTML = r.pasos.map(p => `<li class="${esc(p.estado)}">
       <div class="h">${p.n}. ${esc(NOMBRES[p.herramienta] || p.herramienta)}
-        ${p.herramienta === 'verificar_material' ? `<span class="suave">· foto ${esc(p.entrada.indice)}, ${esc(p.entrada.familia)}</span>` : ''}</div>
+        ${p.herramienta === 'verificar_material' ? `<span class="suave">· ${esc(FAM[p.entrada.familia] || p.entrada.familia)} en la foto ${esc(p.entrada.indice)}</span>` : ''}</div>
       ${p.justificacion && r.modo === 'agente' ? `<div class="por">${esc(p.justificacion)}</div>` : ''}
       <div class="suave">${esc(p.salida || (p.estado === 'corriendo' ? 'Trabajando…' : ''))}${p.segundos != null ? ` · ${p.segundos} s` : ''}</div></li>`).join('');
+  $('tituloPasos').textContent = r.estado === 'trabajando' ? '2. El agente está trabajando' : '2. Lo que hizo el agente';
   const g = r.gasto || {};
-  const est = {trabajando: 'Trabajando…', listo: 'Terminado', detenido: 'Detenido', error: 'Error'}[r.estado] || r.estado;
-  $('estadoAgente').innerHTML = `${esc(est)} · gasto de este recorrido: US$ ${(g.usd || 0).toFixed(4)} ($${num(g.clp)})`
+  const est = {trabajando: 'Trabajando… esto toma uno o dos minutos', listo: '✓ Terminado', detenido: 'Detenido', error: 'Error'}[r.estado] || r.estado;
+  $('estadoAgente').innerHTML = `${esc(est)} · costo de este recorrido: $${num(g.clp)} (US$ ${(g.usd || 0).toFixed(2)})`
     + (r.error ? `<br><span class="error">${esc(r.error)}</span>` : '');
   if (r.resultado) resultado(r);
 }
@@ -184,34 +190,36 @@ function zoom(img) { $('zoomImg').src = img.src; $('zoomTxt').textContent = img.
 
 function resultado(r) {
   const R = r.resultado; $('cardResultado').hidden = false;
-  $('semana').textContent = `Semana del ${dmy(R.desde)} al ${dmy(R.hasta)} · ${R.fotogramas_analizados} de ${R.fotogramas_total} fotos analizadas · video ${r.video}`;
+  $('semana').textContent = `Semana del ${dmy(R.desde)} al ${dmy(R.hasta)} · revisó ${R.fotogramas_analizados} fotos del video. Toca una foto para verla en grande.`;
   $('resumen').innerHTML = [['Está', 'esta'], ['Revisar', 'revisar'], ['No observado', 'no']]
     .map(([k, c]) => `<div><b>${R.resumen[k]}</b><span class="chip ${c}">${k}</span></div>`).join('');
-  $('explicacion').textContent = r.explicacion || '';
-  let html = '<tr><th>Material</th><th>Estado</th><th>Contado</th><th>Comprado (OC)</th><th>Evidencia</th></tr>', item = null;
+  // Texto del agente: se escapa y solo se respeta **negrita** y las viñetas, para que no se vean asteriscos.
+  $('explicacion').innerHTML = esc(r.explicacion || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/^\s*[*-]\s+/gm, '• ').replace(/_/g, ' ');
+  let html = '<tr><th>Material</th><th>¿Está?</th><th>Contado</th><th>Comprado</th><th>Foto</th></tr>', item = null;
   for (const f of R.filas) {
     if (f.item !== item) { item = f.item; html += `<tr><td colspan="5" class="partida">${esc(f.item)} · ${esc(f.partida)}</td></tr>`; }
     html += `<tr><td>${esc(f.codigo)} · ${esc(f.material)}${f.nota ? `<div class="suave">${esc(f.nota)}</div>` : ''}</td>
-      <td>${chip(f.estado)}</td><td>${num(f.contado)}</td><td>${num(f.comprado)} ${esc(f.unidad)}<div class="suave">${esc((f.oc || []).join(', '))}</div></td>
+      <td>${chip(f.estado)}</td><td>${f.contado != null && f.nota && f.nota.startsWith('Cantidad aproximada') ? '≈ ' : ''}${num(f.contado)}</td><td>${num(f.comprado)} ${esc(f.unidad)}<div class="suave">${esc((f.oc || []).join(', '))}</div></td>
       <td>${foto(r, f.evidencia)}</td></tr>`;
   }
   if (!R.filas.length) html += '<tr><td colspan="5" class="suave">Esa semana no tiene partidas con materiales en la carta Gantt.</td></tr>';
   $('tabla').innerHTML = html;
   $('fuera').innerHTML = R.no_planificado.length
-    ? '<tr><th>Qué se vio</th><th>Cantidad</th><th>Confianza</th><th>Evidencia</th></tr>' + R.no_planificado.map(x =>
+    ? '<tr><th>Qué se vio</th><th>Cantidad</th><th>Seguridad</th><th>Foto</th></tr>' + R.no_planificado.map(x =>
       `<tr><td>${esc(x.descripcion)}${x.detalles.length ? `<div class="suave">${esc(x.detalles.join(' · '))}</div>` : ''}</td>
        <td>${num(x.evidencia && x.evidencia.cantidad)}</td><td>${Math.round(x.confianza * 100)}%</td><td>${foto(r, x.evidencia)}</td></tr>`).join('')
-    : '<tr><td class="suave">Nada.</td></tr>';
+    : '<tr><td class="suave">Nada fuera del plan.</td></tr>';
 }
 
 async function cargarLista() {
   const d = await fetch('/api/agente').then(r => r.json()).catch(() => null);
   if (!d) return;
   const g = d.gasto_ia;
-  $('gasto').textContent = `Gasto en IA este mes: US$ ${g.usd.toFixed(2)} ($${num(g.clp)})` + (g.tope_usd ? ` de un tope de US$ ${g.tope_usd}` : '')
-    + ` · tope por recorrido US$ ${d.tope_recorrido_usd}`;
+  $('gasto').textContent = `Gasto en IA este mes: US$ ${g.usd.toFixed(2)}` + (g.tope_usd ? ` de un máximo de US$ ${g.tope_usd}` : '')
+    + ` · máximo por recorrido US$ ${d.tope_recorrido_usd}`;
   $('lista').innerHTML = d.recorridos.length ? d.recorridos.map(x =>
-    `<div><a href="#" onclick="abrir('${esc(x.id)}');return false">${esc(x.id)}</a> · semana del ${dmy(x.fecha)} · ${esc(x.estado)} · US$ ${x.usd.toFixed(4)}</div>`).join('')
+    `<div><a href="#" onclick="abrir('${esc(x.id)}');return false">Semana del ${dmy(x.fecha)}</a> · ${esc({listo: 'terminado', trabajando: 'en curso', error: 'con error', detenido: 'detenido'}[x.estado] || x.estado)} · US$ ${x.usd.toFixed(2)} <span class="suave">(${esc(x.id)})</span></div>`).join('')
     : 'Todavía no hay recorridos.';
 }
 cargarLista();
