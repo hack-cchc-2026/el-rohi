@@ -49,3 +49,6 @@ apps/studio/studio.log
 *.png
 *.webp
 !docs/plataforma/captura_panel.png
+
+# --- Dataset de prueba del agente (sí se versiona: fotos chicas con conteo a mano)
+!datos/dataset_recorrido/fotos/*.jpg

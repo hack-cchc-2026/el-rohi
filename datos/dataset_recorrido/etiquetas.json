@@ -1,0 +1,312 @@
+{
+ "fotos": {
+  "foto_001.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 8,
+    "ladrillo": 115,
+    "madera_elaborada": 2
+   },
+   "notas": {
+    "sacos": "Cemento: aprox. 8 visibles bajo film.",
+    "ladrillo": "Estimado frontal: 100–130; no total.",
+    "madera_elaborada": "2 pallets visibles (cemento y ladrillo)."
+   }
+  },
+  "foto_002.jpg": {
+   "presentes": [
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "ladrillo": 576,
+    "madera_elaborada": 3
+   },
+   "notas": {
+    "ladrillo": "Total hipotético: 3 × 8 niveles × 24.",
+    "madera_elaborada": "3 pallets de ladrillo visibles."
+   }
+  },
+  "foto_003.jpg": {
+   "presentes": [
+    "sacos"
+   ],
+   "conteos": {
+    "sacos": 4
+   },
+   "notas": {
+    "sacos": "Cemento: 4 visibles bajo lona."
+   }
+  },
+  "foto_004.jpg": {
+   "presentes": [
+    "sacos",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 8,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Cemento: 2 por nivel × 4 niveles.",
+    "madera_elaborada": "Pallet visible."
+   }
+  },
+  "foto_005.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 4,
+    "ladrillo": 56,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Aprox. 4 visibles; pallet recortado.",
+    "ladrillo": "Aprox. visibles del pallet posterior.",
+    "madera_elaborada": "Pallet posterior visible; otro no visible."
+   }
+  },
+  "foto_006.jpg": {
+   "presentes": [
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "ladrillo": 384,
+    "madera_elaborada": 2
+   },
+   "notas": {
+    "ladrillo": "Total hipotético: 2 × 8 niveles × 24.",
+    "madera_elaborada": "2 pallets claros; lateral recortado."
+   }
+  },
+  "foto_007.jpg": {
+   "presentes": [],
+   "conteos": {},
+   "notas": {}
+  },
+  "foto_008.jpg": {
+   "presentes": [],
+   "conteos": {},
+   "notas": {}
+  },
+  "foto_009.jpg": {
+   "presentes": [
+    "sacos",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 16,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Holcim: aprox. 16 visibles bajo film.",
+    "madera_elaborada": "Pallet visible."
+   }
+  },
+  "foto_010.jpg": {
+   "presentes": [
+    "ladrillo"
+   ],
+   "conteos": {
+    "ladrillo": 43
+   },
+   "notas": {
+    "ladrillo": "Estimación de piezas visibles en pila."
+   }
+  },
+  "foto_011.jpg": {
+   "presentes": [
+    "sacos"
+   ],
+   "conteos": {
+    "sacos": 1
+   },
+   "notas": {
+    "sacos": "Cemento Portland tipo I, 50 kg."
+   }
+  },
+  "foto_012.jpg": {
+   "presentes": [
+    "sacos",
+    "bloque_hormigon"
+   ],
+   "conteos": {
+    "sacos": 3,
+    "bloque_hormigon": 8
+   },
+   "notas": {
+    "sacos": "Cemento Portland, 50 kg.",
+    "bloque_hormigon": "Aprox. 8 bloques sueltos al fondo."
+   }
+  },
+  "foto_013.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 12,
+    "ladrillo": 240,
+    "madera_elaborada": 3
+   },
+   "notas": {
+    "sacos": "Aprox. visibles en pallet del fondo.",
+    "ladrillo": "Total hipotético: 10 capas × 24 (2 pilas).",
+    "madera_elaborada": "3 pallets aparentes: 2 ladrillo, 1 cemento."
+   }
+  },
+  "foto_014.jpg": {
+   "presentes": [],
+   "conteos": {},
+   "notas": {}
+  },
+  "foto_015.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo"
+   ],
+   "conteos": {
+    "sacos": 2,
+    "ladrillo": 30
+   },
+   "notas": {
+    "sacos": "Cemento: 2 sacos en carretilla.",
+    "ladrillo": "Estimación visible; pila recortada."
+   }
+  },
+  "foto_016.jpg": {
+   "presentes": [
+    "ladrillo"
+   ],
+   "conteos": {
+    "ladrillo": 9
+   },
+   "notas": {
+    "ladrillo": "8 completos y 1 parcialmente visible."
+   }
+  },
+  "foto_017.jpg": {
+   "presentes": [
+    "ladrillo"
+   ],
+   "conteos": {
+    "ladrillo": 16
+   },
+   "notas": {
+    "ladrillo": "8 por fila × 2 filas."
+   }
+  },
+  "foto_018.jpg": {
+   "presentes": [],
+   "conteos": {},
+   "notas": {}
+  },
+  "foto_019.jpg": {
+   "presentes": [
+    "sacos",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 14,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Cemento: aprox. 14 visibles.",
+    "madera_elaborada": "Pallet visible."
+   }
+  },
+  "foto_020.jpg": {
+   "presentes": [
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "ladrillo": 216,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "ladrillo": "Total hipotético: 9 niveles × 24.",
+    "madera_elaborada": "Pallet visible."
+   }
+  },
+  "foto_021.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 16,
+    "ladrillo": 120,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Polpaico: aprox. 16 visibles.",
+    "ladrillo": "Total hipotético: 5 niveles × 24.",
+    "madera_elaborada": "Pallet de cemento visible."
+   }
+  },
+  "foto_022.jpg": {
+   "presentes": [
+    "sacos",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 16,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Aprox. 16 sacos grises visibles.",
+    "madera_elaborada": "Pallet visible en grúa horquilla."
+   }
+  },
+  "foto_023.jpg": {
+   "presentes": [
+    "ladrillo"
+   ],
+   "conteos": {
+    "ladrillo": 6
+   },
+   "notas": {
+    "ladrillo": "6 ladrillos perforados separados."
+   }
+  },
+  "foto_024.jpg": {
+   "presentes": [
+    "sacos",
+    "ladrillo"
+   ],
+   "conteos": {
+    "sacos": 6,
+    "ladrillo": 36
+   },
+   "notas": {
+    "sacos": "Aprox. 6 sacos visibles, baja luz.",
+    "ladrillo": "Estimación de pila; profundidad incierta."
+   }
+  },
+  "foto_025.jpg": {
+   "presentes": [
+    "sacos",
+    "madera_elaborada"
+   ],
+   "conteos": {
+    "sacos": 8,
+    "madera_elaborada": 1
+   },
+   "notas": {
+    "sacos": "Holcim: 4 × 2, conteo directo.",
+    "madera_elaborada": "Pallet visible."
+   }
+  }
+ }
+}
