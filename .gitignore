@@ -27,10 +27,6 @@ apps/vision/.vision/
 apps/vision/informes/
 apps/vision/muestras/*
 !apps/vision/muestras/README.md
-apps/studio/data/
-apps/studio/exports/
-apps/studio/datasets/
-apps/studio/studio.log
 *.db
 *.db-wal
 *.db-shm
@@ -48,7 +44,7 @@ apps/studio/studio.log
 *.jpeg
 *.png
 *.webp
-!docs/plataforma/captura_panel.png
+!docs/architecture/*.png
 
 # --- Dataset de prueba del agente (sí se versiona: fotos chicas con conteo a mano)
 !datos/dataset_recorrido/fotos/*.jpg

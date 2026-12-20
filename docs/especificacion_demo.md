@@ -1,6 +1,6 @@
 # Especificación del demo: recorrido del jefe de terreno
 
-Alcance fijado por Fernando el 19/12/2026. **El demo hace solo esto.** Todo lo demás queda fuera hasta que él diga otra cosa.
+Alcance fijado por el equipo el 19/12/2026. **El demo hace solo esto.**
 
 ## Qué muestra el demo
 
@@ -27,15 +27,15 @@ La obra del demo se llama **Obra Corinto**: un galpón de albañilería y cubier
 | Archivo | Qué es | Origen |
 |---|---|---|
 | `materiales.csv` | 41 materiales que el agente debe reconocer | Órdenes de compra del Lote 2 |
-| `partidas.csv` | Presupuesto Lote 2: 106 líneas, promesa $288.933.514, plazo 6 meses | Presupuesto entregado por Fernando |
-| `material_partida.csv` | Material ↔ partida, una fila por material y OC | Columna VG de las OC, más 3 partidas asignadas por Fernando |
-| `gantt.csv` · `gantt.xlsx` · `gantt_project.xml` | Carta Gantt de 38 partidas, del 04/01/2027 al 01/07/2027 | Propuesta de Claude, aprobada por Fernando el 19/12/2026. La fecha de inicio es provisional |
+| `partidas.csv` | Presupuesto Lote 2: 106 líneas, promesa $288.933.514, plazo 6 meses | Presupuesto de la obra |
+| `material_partida.csv` | Material ↔ partida, una fila por material y OC | Columna VG de las OC, más 3 partidas asignadas por el equipo |
+| `gantt.csv` · `gantt.xlsx` · `gantt_project.xml` | Carta Gantt de 38 partidas, del 04/01/2027 al 01/07/2027 | Propuesta del equipo, aprobada el 19/12/2026. La fecha de inicio es provisional |
 
 El detalle de cada archivo, y de lo que se sacó y por qué, está en [`datos/README.md`](../datos/README.md). La Gantt se regenera con `python scripts/generar_gantt.py --inicio AAAA-MM-DD`.
 
 ## El agente del recorrido (desde el 19/12/2026)
 
-Página **`/agente`** de la plataforma (`apps/plataforma/faena/agente_recorrido.py`). El jefe de terreno elige la fecha,
+Página **`/agente`** de la plataforma (`apps/plataforma/rohi/agente_recorrido.py`). El jefe de terreno elige la fecha,
 graba o sube el video, y ve en vivo cada paso del agente y el resultado por partida.
 
 **Cómo trabaja.** Un LLM en Amazon Bedrock (Nova Pro) decide qué herramientas usar y en qué orden:
@@ -58,12 +58,12 @@ y la foto de evidencia. Lo visto que no corresponde a la semana va aparte.
   acero), queda "tipo por confirmar" y no se reparte la cantidad.
 - Lo que se mide en m3 o kg (hormigón, áridos, malla ACMA) se confirma presente, pero nunca se informa una cantidad contada.
 - Confianza bajo 0,7 queda "Revisar". "No observado" significa que no apareció en el video, no que falte.
-- Cada herramienta queda en `eventos` (encadenado por hash). Tope por recorrido (`FAENA_AGENTE_MAX_USD`, US$ 3) y tope mensual.
+- Cada herramienta queda en `eventos` (encadenado por hash). Tope por recorrido (`ROHI_AGENTE_MAX_USD`, US$ 3) y tope mensual.
 - Respaldo: modo "Secuencia fija" con las mismas herramientas en orden fijo, rotulado.
 
 **Prueba de visión del 19/12/2026** (`scripts/evaluar_vision.py`, 10 fotos reales: patio con fierro, ladrillo, pino y sacos;
-bodega con unos 30 sacos y bidones; 3 cuadros de un piso en obra; 5 interiores de oficina vacíos). Etiquetas a ojo de
-Claude en `docs/vision_etiquetas_prueba.json`, por validar con conteo humano.
+bodega con unos 30 sacos y bidones; 3 cuadros de un piso en obra; 5 interiores de oficina vacíos). Etiquetas a ojo en
+`docs/vision_etiquetas_prueba.json`; el conteo humano posterior está en `datos/dataset_recorrido`.
 
 | Modelo | Aciertos | No vistos | Inventados | Sacos en bodega (≈30) | Sacos en patio (≈6) | US$ por 10 fotos |
 |---|---:|---:|---:|---:|---:|---:|
@@ -89,17 +89,16 @@ y ya no se confunde con perfiles o planchas. Las fotos vacías se responden vac�
 
 ## Qué falta
 
-- Un set de prueba: 15 a 30 fotos o videos reales de obra, con lo que hay y cuántos, para medir aciertos.
+- Más fotos y videos reales con conteo a mano para confirmar la regla de conteo (hoy hay 25 en `datos/dataset_recorrido`).
 - Contar material apilado con precisión (hoy es estimado).
-- Last Planner más allá del plan semanal (restricciones, compromisos): por definir con Fernando.
+- Last Planner más allá del plan semanal (restricciones, compromisos): por definir.
 - Claude en Bedrock no está habilitado en la cuenta (falta el formulario de caso de uso de Anthropic en la consola).
-- Vision local (`apps/vision`) sigue aparte: el agente usa solo Bedrock.
 
 ## Pendiente de definir
 
-- **Last Planner:** hoy el agente usa el plan semanal sacado de la Gantt. Si se muestran también restricciones o compromisos, lo define Fernando.
+- **Last Planner:** hoy el agente usa el plan semanal sacado de la Gantt. Falta definir si se muestran también restricciones o compromisos.
 - **Fecha real de inicio de la obra:** la Gantt usa el 04/01/2027 de forma provisional.
 
 ## Fuera del alcance por ahora
 
-Compras y órdenes de compra, cotizaciones, proveedores, plata parada y arriendos, cámaras fijas, WhatsApp, control presupuestario (costo real, SPI y CPI), valor ganado, remuneraciones y gastos generales. El código de esas partes sigue en el repo, pero el demo no lo usa.
+Compras y órdenes de compra, cotizaciones, proveedores, plata parada y arriendos, cámaras fijas, WhatsApp, control presupuestario (costo real, SPI y CPI), valor ganado, remuneraciones y gastos generales. Ese código se quitó del repositorio; sigue en el historial de git.

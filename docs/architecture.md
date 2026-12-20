@@ -5,11 +5,11 @@ Revisado el 20/12/2026 contra el código de `main` (commit `501a3c5`, PR 1 a 18)
 
 | Archivo | Qué muestra |
 |---|---|
-| [`architecture/FAENA_AI_Arquitectura_Actual.png`](architecture/FAENA_AI_Arquitectura_Actual.png) | Lo implementado hoy, en versión simple: 8 pasos (3840 × 2160). El detalle de cada decisión está en el flujo de IA |
-| [`architecture/FAENA_AI_Arquitectura_Propuesta.png`](architecture/FAENA_AI_Arquitectura_Propuesta.png) | Lo implementado, los servicios AWS consultados y la evolución propuesta (4480 × 2520) |
-| [`architecture/FAENA_AI_Flujo_IA.png`](architecture/FAENA_AI_Flujo_IA.png) | Cada modelo, qué recibe, qué hace, qué entrega y a quién (3840 × 2160) |
-| [`architecture/FAENA_AI_Arquitectura.svg`](architecture/FAENA_AI_Arquitectura.svg) | Versión vectorial de la arquitectura completa |
-| [`architecture/FAENA_AI_Arquitectura.drawio`](architecture/FAENA_AI_Arquitectura.drawio) | Las tres vistas editables en diagrams.net, con las figuras oficiales `mxgraph.aws4` |
+| [`architecture/ROHI_Arquitectura_Actual.png`](architecture/ROHI_Arquitectura_Actual.png) | Lo implementado hoy, en versión simple: 8 pasos (3840 × 2160). El detalle de cada decisión está en el flujo de IA |
+| [`architecture/ROHI_Arquitectura_Propuesta.png`](architecture/ROHI_Arquitectura_Propuesta.png) | Lo implementado, los servicios AWS consultados y la evolución propuesta (4480 × 2520) |
+| [`architecture/ROHI_Flujo_IA.png`](architecture/ROHI_Flujo_IA.png) | Cada modelo, qué recibe, qué hace, qué entrega y a quién (3840 × 2160) |
+| [`architecture/ROHI_Arquitectura.svg`](architecture/ROHI_Arquitectura.svg) | Versión vectorial de la arquitectura completa |
+| [`architecture/ROHI_Arquitectura.drawio`](architecture/ROHI_Arquitectura.drawio) | Las tres vistas editables en diagrams.net, con las figuras oficiales `mxgraph.aws4` |
 | [`architecture/generar_diagramas.py`](architecture/generar_diagramas.py) | Genera todo lo anterior: `python docs/architecture/generar_diagramas.py --png` |
 
 Los íconos del SVG y los PNG son dibujos propios con la paleta de AWS; el `.drawio` usa los íconos oficiales que trae
@@ -20,12 +20,12 @@ validación. Azul discontinuo: integración futura. Fondo gris punteado: fuera d
 
 ## 1. Dónde corre cada cosa
 
-FAENA tiene dos rutas implementadas. Ninguna es una plataforma de captura: en las dos el jefe de terreno solo graba.
+ROHI tiene dos rutas implementadas. Ninguna es una plataforma de captura: en las dos el jefe de terreno solo graba.
 
 1. **Agente de recorrido (ruta principal, la del demo).** Corre en el **PC de la obra**, no en AWS: Starlette + uvicorn
    (`apps/plataforma`, el motor de FastAPI), OpenCV, Python y SQLite. Desde AWS usa solo **Amazon Bedrock** (Converse API)
-   con el perfil `faena`. El celular entra por la wifi o por un Cloudflare Tunnel con código de acceso.
-2. **FAENA Vision serverless (ruta paralela, Joaquín, PR 12).** Pila de CloudFormation `faena-corinto` desplegada en
+   con un perfil de AWS CLI. El celular entra por la wifi o por un Cloudflare Tunnel con código de acceso.
+2. **ROHI Vision serverless (ruta paralela).** Pila de CloudFormation `faena-corinto` desplegada en
    `us-east-2`: API Gateway HTTP, una Lambda, Step Functions, DynamoDB, S3 y Bedrock (Nova Lite, Qwen3 VL, Gemma 3).
    Está **desplegada y con ejecuciones correctas** (19/12/2026), pero su propio README dice que no está entrenada ni
    validada con conteos independientes, por eso va con borde naranjo.
@@ -33,12 +33,12 @@ FAENA tiene dos rutas implementadas. Ninguna es una plataforma de captura: en la
 ```mermaid
 flowchart LR
   subgraph T["Fuera de AWS · terreno"]
-    TEL["iPhone · Safari<br/>/camara o /agente"]
+    TEL["celular · Safari<br/>/camara o /agente"]
     CEL["Celular · Vision web"]
     JT["Jefe de terreno<br/>revisa y cuenta a mano"]
   end
   subgraph PC["PC de la obra · fuera de AWS"]
-    ACC["Wifi LAN o Cloudflare Tunnel"] --> PLA["FAENA Plataforma<br/>Starlette + uvicorn"]
+    ACC["Wifi LAN o Cloudflare Tunnel"] --> PLA["ROHI Plataforma<br/>Starlette + uvicorn"]
     PLA --> DIS[("Disco local<br/>datos/agente_recorridos")]
     DIS --> OCV["OpenCV · preparar_fotogramas"]
     CSV[("4 CSV: partidas, gantt,<br/>materiales, material_partida")] --> VP["ver_plan"]
@@ -83,7 +83,7 @@ Consultado el 20/12/2026 con `aws --profile faena --region us-east-2` (solo lect
 | AWS Step Functions | Sí | `faena-vision-demo`; últimas 8 ejecuciones SUCCEEDED el 19/12 |
 | Amazon API Gateway | Sí | API HTTP `faena-vision-demo` |
 | Amazon DynamoDB | Sí | Tabla `faena-corinto-Quota-…` |
-| Amazon S3 | Sí, solo la ruta serverless | Bucket `faena-ai-dev-media-jga-2026` (prefijo `demo-aws/`). El respaldo de la plataforma (`faena/nube.py`) está programado pero apagado: no hay `FAENA_S3_BUCKET` en `.env` |
+| Amazon S3 | Sí, solo la ruta serverless | Bucket `faena-ai-dev-media-jga-2026` (prefijo `demo-aws/`). La plataforma no guarda nada en S3 |
 | CloudWatch Logs, CloudFormation, IAM | Sí | Pila `faena-corinto`, logs de la Lambda por 7 días |
 | Bedrock Agents y Bedrock Flows | No | `list-agents` y `list-flows` vacíos. El planificador es un ciclo propio en `agente_recorrido.py` |
 | Bedrock AgentCore | No | Sin runtimes |
@@ -92,8 +92,7 @@ Consultado el 20/12/2026 con `aws --profile faena --region us-east-2` (solo lect
 | Amazon SageMaker | No | Sin endpoints |
 | Claude en Bedrock | No | Hubo pocas llamadas de prueba y casi todas con error de cliente: falta habilitar el acceso |
 | Nova 2 Lite, Mistral Large 3 | No en el flujo | Solo se usaron en la evaluación de modelos |
-| SAM, Grounding DINO, YOLO, CLIP | No en el flujo | Existen en `apps/vision` para uso local sin costo; el agente no los llama |
-| LingBot-Map | No | Etapa siguiente (`docs/plataforma/decisiones.md`) |
+| LingBot-Map | No | Etapa siguiente |
 
 ## 3. Ruta principal: el agente de recorrido
 
@@ -102,7 +101,7 @@ El LLM **planifica**; las herramientas hacen el trabajo y **Python calcula**. Si
 
 | # | Paso | Quién | Recibe | Entrega |
 |---|---|---|---|---|
-| 1–2 | Subir el video | iPhone → FAENA Plataforma | video (hasta 2 GB) y fecha | `AR-xxxx` y la carpeta del recorrido |
+| 1–2 | Subir el video | celular → ROHI Plataforma | video (hasta 2 GB) y fecha | `AR-xxxx` y la carpeta del recorrido |
 | 7 | Planificar | **Amazon Nova Pro** `us.amazon.nova-pro-v1:0` | fecha, video y la salida de cada herramienta | qué herramienta usar y la explicación final (3 a 6 frases) |
 | 5–6 | `ver_plan` | Python sobre los 4 CSV | fecha | partidas activas de la semana, materiales esperados y lo comprado por OC |
 | 4 | `preparar_fotogramas` | OpenCV | video | 1 foto cada 0,5–30 s, máx. 300, lado 1280 px |
@@ -146,7 +145,7 @@ Controles que ya están en el código:
   (8 de 13 con un solo conteo). La regla se ajustó con esas mismas fotos, por eso los pasos 10–12 van con borde naranjo.
 - **Validación humana**: en esta ruta no hay corrección en pantalla; la persona revisa y cuenta en terreno.
 
-## 4. Ruta paralela: FAENA Vision serverless
+## 4. Ruta paralela: ROHI Vision serverless
 
 Código en `apps/vision/aws` (plantilla `demo.yml`, Lambda `servicio.py` y `analizar.py`).
 
@@ -183,14 +182,14 @@ Nada de esto está desplegado. Se dibuja sin conexiones porque todavía no exist
 
 | Propuesta | Estado hoy | Se conectaría con |
 |---|---|---|
-| Amazon S3 · respaldo de evidencia con SHA-256 | Código listo (`faena/nube.py`), apagado | Disco local y monitor de la plataforma |
-| Last Planner (restricciones y compromisos) | Por definir con Fernando; hoy solo el plan semanal de la Gantt | `ver_plan` |
+| Amazon S3 · respaldo de evidencia con SHA-256 | Por hacer en la plataforma | Fotos y videos del recorrido |
+| Last Planner (restricciones y compromisos) | Por definir; hoy solo el plan semanal de la Gantt | `ver_plan` |
 | Claude en Amazon Bedrock | Sin habilitar en la cuenta | Planificador o segunda opinión |
 | Amazon Bedrock Flows | Borrador en el PR 15 (sin desplegar) | Detector y verificador de la ruta serverless |
 | Agentes especializados | Idea del PR 15 | Revisión de discrepancias con OC y Gantt, solo lectura |
 | Amazon EC2 GPU · LingBot-Map | Etapa siguiente | Ubicar acopios en 3D sin QR, salida en S3 |
-| Detector entrenado | Falta el set de prueba ciego | Conteos humanos de Dataset Studio |
-| WhatsApp Business y nota de voz | Código con Twilio sandbox, fuera del demo | Canal de terreno (`ChannelAdapter`) |
+| Detector entrenado | Falta un set de prueba ciego más grande | Conteos a mano de `datos/dataset_recorrido` |
+| WhatsApp Business y nota de voz | Fuera del demo | Canal que ya usa terreno |
 | Unir las dos rutas | PR 15, plan incremental | Un solo dashboard con evidencia y correcciones |
 
 ## 6. Diferencias con la versión anterior del diagrama

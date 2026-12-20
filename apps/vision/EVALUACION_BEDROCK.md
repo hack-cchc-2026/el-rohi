@@ -1,4 +1,4 @@
-# FAENA · Banco de prueba regional
+# ROHI · Banco de prueba regional
 
 Perfil faena, us-east-2, Converse bajo demanda, temperatura cero, 300 tokens de salida.
 Dos fotos, un recorrido interior de 42 segundos, 26 respuestas. Sin ajuste de pesos.

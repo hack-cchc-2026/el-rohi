@@ -1,6 +1,6 @@
 # Maestro de materiales de la Obra Corinto (galpón de albañilería y cubiertas)
 
-`materiales.csv` es el listado de materiales que el agente debe identificar en el demo. Sale **solo** del listado de órdenes de compra que entregó Fernando (Lote 2). No se agregó ningún material, nombre ni cantidad que no esté en ese listado.
+`materiales.csv` es el listado de materiales que el agente debe identificar en el demo. Sale **solo** del listado de órdenes de compra de la obra (Lote 2). No se agregó ningún material, nombre ni cantidad que no esté en ese listado.
 
 ## Columnas
 
@@ -21,7 +21,7 @@ Los nombres conservan los errores de tipeo del original (por ejemplo `GOLILA`) p
 - Las dos filas de PINO BRUTO sin número de OC son copia exacta de la OC 2152 y no se sumaron.
 - Cuando el material aparece en varias OC con nombre algo distinto, se dejó el nombre de la primera aparición.
 
-## Lo que quedó fuera (por decisión de Fernando: lo dudoso no entra)
+## Lo que quedó fuera (por decisión del equipo: lo dudoso no entra)
 
 **No son material:** carga incompleta, muestra de hormigón, sobre estadías, servicio devolución producto, subcontrato movimiento de tierra, fletes Santiago-Talca y bencina.
 
@@ -44,7 +44,7 @@ Si alguno de estos se aclara, se agrega como fila nueva.
 
 # Partidas del presupuesto (`partidas.csv`)
 
-`partidas.csv` sale **solo** del presupuesto LOTE 2 que entregó Fernando (promesa $288.933.514, plazo 6 meses). Una fila por línea del presupuesto, en el mismo orden. No se agregó ni corrigió nada.
+`partidas.csv` sale **solo** del presupuesto LOTE 2 de la obra (promesa $288.933.514, plazo 6 meses). Una fila por línea del presupuesto, en el mismo orden. No se agregó ni corrigió nada.
 
 | Columna | Qué es |
 |---|---|
@@ -67,7 +67,7 @@ Comprobación: la suma de los capítulos da $288.933.514, igual a la promesa. De
 
 ## Vínculo material ↔ partida (`material_partida.csv`)
 
-Sale de la columna VG del listado de OC de Fernando: el VG de cada OC es el ítem de la partida. Una fila por material y OC, porque un material puede venir de varias OC.
+Sale de la columna VG del listado de OC de la obra: el VG de cada OC es el ítem de la partida. Una fila por material y OC, porque un material puede venir de varias OC.
 
 | Columna | Qué es |
 |---|---|
@@ -78,9 +78,9 @@ Sale de la columna VG del listado de OC de Fernando: el VG de cada OC es el íte
 | `cantidad` | Cantidad de esa OC. Las cantidades por material suman lo mismo que `materiales.csv`. |
 | `nota` | Por qué quedó sin vincular. |
 
-Los 41 materiales de `materiales.csv` quedan vinculados a una partida. 38 salen del VG de su OC. Las OC de otros 3 no traen VG, así que Fernando les asignó la partida el 19/12/2026: el cemento (M-045) y el ladrillo (M-047) van a la 2,7,1 ALBAÑILERIA, y la malla ACMA (M-043) va a la 2,4,3 MALLA ACMA C-188 (ENFIERRADURA). Esos 3 tienen `vg` vacío y lo dicen en `nota`.
+Los 41 materiales de `materiales.csv` quedan vinculados a una partida. 38 salen del VG de su OC. Las OC de otros 3 no traen VG, así que el equipo les asignó la partida el 19/12/2026: el cemento (M-045) y el ladrillo (M-047) van a la 2,7,1 ALBAÑILERIA, y la malla ACMA (M-043) va a la 2,4,3 MALLA ACMA C-188 (ENFIERRADURA). Esos 3 tienen `vg` vacío y lo dicen en `nota`.
 
-**Sacados por decisión de Fernando (19/12/2026: "si no los trae los sacas").** Se eliminaron de `materiales.csv` y del vínculo los materiales cuya OC no trae VG o trae un VG que no existe en el presupuesto:
+**Sacados por decisión del equipo (19/12/2026).** Se eliminaron de `materiales.csv` y del vínculo los materiales cuya OC no trae VG o trae un VG que no existe en el presupuesto:
 - OC sin VG: plancha L/frío 1.2 y tubulares rectangulares 150/100/3, 80/40/2 y 60/40/2 (OC 3033), escalerilla ACMA (3022) y Firetex FX 5062 (3178).
 - VG `2.61`: perfil ángulo 30/30/3 y pletina A270ES 32*3 (OC 2906).
 - Base estabilizada (M-014): se sacó la OC 3056 (292 m3, sin VG). Quedan 265 m3 de las OC 2533 y 2878 (partida 2,1,3).
@@ -91,10 +91,10 @@ Los códigos `M-` no se renumeraron, así que hay saltos.
 
 # Carta Gantt PROPUESTA (`gantt.csv`, `gantt.xlsx`, `gantt_project.xml`)
 
-**No es la Gantt real de la obra.** Fernando pidió que Claude la armara porque no había una. La secuencia y las duraciones son una propuesta para que él las revise; ningún documento de la obra las respalda. Todas las filas dicen `estado = propuesta`.
+**No es la Gantt real de la obra.** Se armó porque no había una. La secuencia y las duraciones son una propuesta para revisar; ningún documento de la obra las respalda. Todas las filas dicen `estado = propuesta`.
 
 - Sale de `partidas.csv`: una tarea por cada partida con cantidad mayor que 0. Quedan fuera los gastos generales (capítulo 7) y las partidas sin cantidad (2,3,1, 2,4,4, 2,8,2, 3,1,2, todo el capítulo 4 y 5.6).
-- Plazo del presupuesto: 6 meses. Con el inicio provisional del **lunes 04/01/2027** (Fernando aún no da la fecha real), termina el 01/07/2027.
+- Plazo del presupuesto: 6 meses. Con el inicio provisional del **lunes 04/01/2027** (falta la fecha real), termina el 01/07/2027.
 - Fechas en días hábiles de Chile: lunes a viernes, sin los feriados de enero a julio de 2027.
 - Todas las dependencias son fin a inicio. La secuencia es la de un galpón: preliminares, excavación y fundaciones, vigas de fundación, instalaciones bajo radier, rellenos, radier, estructura metálica, cubierta y hojalatería, revestimiento, terminaciones, instalaciones y entrega. La albañilería parte en paralelo con la estructura.
 - 1.3 ASEO Y ORDEN dura 85 días hábiles (4 meses, como dice el presupuesto) desde el inicio.

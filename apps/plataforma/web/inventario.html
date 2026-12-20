@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAENA AI · Inventario por video</title>
+<title>ROHI · Inventario por video</title>
 <style>
   :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
     --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; --violeta: #6b4fbb; --radio: 14px; }
@@ -69,7 +69,7 @@
 <body>
 <header>
   <div class="logo">F</div>
-  <div><h1>FAENA <span>AI</span> · Inventario por video</h1><div class="sub">Sube un recorrido, la IA cuenta lo que hay en cada sala y te dice qué cambió</div></div>
+  <div><h1>ROHI <span>AI</span> · Inventario por video</h1><div class="sub">Sube un recorrido, la IA cuenta lo que hay en cada sala y te dice qué cambió</div></div>
   <div class="der">
     <span class="chip" id="vision">—</span>
     <span class="chip" id="gasto">—</span>
@@ -81,9 +81,9 @@
   <section class="card">
     <h2>1. Sube un video</h2>
     <div class="pasos">
-      <div class="paso"><b>Graba el recorrido, sin límite de tiempo</b>Recorre las salas con calma (en videos largos FAENA reparte hasta <span id="max-fotos">120</span> fotos a lo largo del video). Muestra el cartel de cada sala al entrar (Baño, Sala de descanso, Sala de trabajo).</div>
+      <div class="paso"><b>Graba el recorrido, sin límite de tiempo</b>Recorre las salas con calma (en videos largos ROHI reparte hasta <span id="max-fotos">120</span> fotos a lo largo del video). Muestra el cartel de cada sala al entrar (Baño, Sala de descanso, Sala de trabajo).</div>
       <div class="paso"><b>El primer video es la base</b>Es la "foto" de cómo está todo. Queda marcado como base automáticamente.</div>
-      <div class="paso"><b>El segundo video se compara</b>Mueve, saca o agrega cosas y graba de nuevo: FAENA te dice qué se movió, qué falta y qué es nuevo.</div>
+      <div class="paso"><b>El segundo video se compara</b>Mueve, saca o agrega cosas y graba de nuevo: ROHI te dice qué se movió, qué falta y qué es nuevo.</div>
     </div>
     <form id="form">
       <label class="archivo">📁 Elegir video<input type="file" id="video" accept="video/*" hidden></label>
@@ -96,7 +96,7 @@
   </section>
 
   <section class="card" id="iphone">
-    <h2>📱 Abrir en el iPhone</h2>
+    <h2>📱 Abrir en el celular</h2>
     <div class="iphone" id="iphone-cuerpo"><span class="muted">Cargando…</span></div>
   </section>
 
@@ -132,7 +132,7 @@ async function cargarLista() {
   const g = r.gasto_ia || {};
   $("#gasto").textContent = `IA este mes: US$${(g.usd || 0).toFixed(4)} (~$${Math.round(g.clp || 0).toLocaleString("es-CL")})`;
   if (!r.vision_real && !r.vision.startsWith("Vision ·")) {
-    $("#estado").innerHTML = `<div class="aviso">Visión en modo demo: los conteos son de ejemplo, sin IA ni costo. Para contar de verdad activa Bedrock en .env (FAENA_VISION_PROVEEDOR=bedrock) y reinicia FAENA.</div>`;
+    $("#estado").innerHTML = `<div class="aviso">Visión en modo demo: los conteos son de ejemplo, sin IA ni costo. Para contar de verdad activa Bedrock en .env (ROHI_VISION_PROVEEDOR=bedrock) y reinicia ROHI.</div>`;
   }
   $("#lista").innerHTML = r.inventarios.length ? r.inventarios.map((i) => `
     <div class="inv-item" data-id="${esc(i.id)}">
@@ -292,17 +292,17 @@ async function cargarIphone() {
   if (r.error && !r.lan) { $("#iphone").hidden = true; return; }        // abierta desde el teléfono: no se muestra
   if (!r.lan) {
     c.innerHTML = `<ol>
-      <li>El acceso desde el teléfono está <b>apagado</b> (FAENA solo escucha en este Mac).</li>
+      <li>El acceso desde el teléfono está <b>apagado</b> (ROHI solo escucha en este equipo).</li>
       <li>${esc(r.como_activar)}</li>
-      <li>Vuelve a esta página: aparecerá un código QR para escanear con la cámara del iPhone.</li></ol>`;
+      <li>Vuelve a esta página: aparecerá un código QR para escanear con la cámara del celular.</li></ol>`;
     return;
   }
   if (!r.url) { c.innerHTML = `<div class="aviso error">${esc(r.error)}</div>`; return; }
   c.innerHTML = `<div class="qr">${r.qr_svg}</div>
     <ol>
-      <li>Conecta el iPhone a la <b>misma wifi</b> que este Mac.</li>
-      <li>Abre la <b>Cámara</b> del iPhone y apunta a este código QR. Toca el enlace que aparece.</li>
-      <li>En el iPhone toca <b>🎥 Grabar recorrido</b>. Al terminar, el video se sube solo y el resultado aparece aquí también.</li>
+      <li>Conecta el celular a la <b>misma wifi</b> que este equipo.</li>
+      <li>Abre la <b>Cámara</b> del celular y apunta a este código QR. Toca el enlace que aparece.</li>
+      <li>En el celular toca <b>🎥 Grabar recorrido</b>. Al terminar, el video se sube solo y el resultado aparece aquí también.</li>
       <li>Consejo: en Safari, Compartir › <b>Agregar a pantalla de inicio</b>, para abrirla cada mañana con un toque.</li>
       <li class="muted">Dirección: <code>${esc(r.url)}</code> · código <b>${esc(r.codigo)}</b>. Conexión sin cifrar: úsala solo en una wifi de confianza.</li>
     </ol>`;
@@ -320,7 +320,7 @@ $("#form").addEventListener("submit", async (ev) => {
   $("#estado").innerHTML = '<div class="aviso">Analizando: leo los carteles y cuento los objetos de cada sala con IA. Tarda entre 20 segundos y unos minutos según el largo del video…</div>';
   try {
     const r = await (await fetch("/api/inventario/video", { method: "POST", body: fd })).json();
-    if(r.en_vision){alert("Video recibido. Abre FAENA Vision en el Mac, actualiza la lista y autoriza el análisis en AWS.");return}
+    if(r.en_vision){alert("Video recibido. Abre ROHI Vision en el computador, actualiza la lista y autoriza el análisis en AWS.");return}
     if (r.error) { $("#estado").innerHTML = `<div class="aviso error">${esc(r.error)}</div>`; return; }
     $("#estado").innerHTML = ""; $("#nombre").value = ""; $("#es-base").checked = false;
     mostrar(r); cargarLista();

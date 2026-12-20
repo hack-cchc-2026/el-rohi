@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 import pytest
 
-from faena import inventario_video as INV, semilla
-from faena.db import DB
+from rohi import inventario_video as INV
+from rohi.db import DB
 
 
 # ------------------------------------------------------------------ funciones puras
@@ -93,7 +93,7 @@ class MotorFalso:
 def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(INV, "CARPETA", tmp_path / "inventarios")
     d = DB(tmp_path / "f.db")
-    semilla.cargar(d, entorno="operacion")
+    d.inicializar(); d.set_config("reloj", "real")
     ruta = tmp_path / "v.mp4"
     w = cv2.VideoWriter(str(ruta), cv2.VideoWriter_fourcc(*"mp4v"), 10, (320, 240))
     for k in range(120):                      # 12 s

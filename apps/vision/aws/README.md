@@ -1,4 +1,4 @@
-# FAENA Vision en AWS · Corinto, lote 2
+# ROHI Vision en AWS · Corinto, lote 2
 
 La referencia para este despliegue es el HTML de Vision en main con PR 7.
 El paquete incluye sin modificaciones plataforma.html, corinto.py y los cuatro CSV.

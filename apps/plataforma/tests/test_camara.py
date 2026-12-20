@@ -1,4 +1,4 @@
-"""Cámara del iPhone: página /camara, subida del recorrido en modo demo (sin IA) y acceso por la wifi con código."""
+"""Cámara del celular: página /camara, subida del recorrido en modo demo (sin IA) y acceso por la wifi con código."""
 import os
 import subprocess
 import sys
@@ -9,19 +9,18 @@ import numpy as np
 import pytest
 from starlette.testclient import TestClient
 
-from faena import acceso_movil, config
-from faena import inventario_video as INV
+from rohi import acceso_movil, config
+from rohi import inventario_video as INV
 
 RAIZ = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture()
 def cliente(tmp_path, monkeypatch):
-    from faena import app as A
-    from faena import semilla
-    from faena.db import DB
+    from rohi import app as A
+    from rohi.db import DB
     d = DB(tmp_path / "f.db")
-    semilla.cargar(d, entorno="operacion")
+    d.inicializar(); d.set_config("reloj", "real")
     monkeypatch.setattr(A, "db", d)                 # nunca la base real de datos/
     monkeypatch.setattr(INV, "CARPETA", tmp_path / "inventarios")
     monkeypatch.setattr(config, "PLATAFORMA_LAN", False)
@@ -38,13 +37,13 @@ def _video(ruta: Path, segundos: int = 12) -> Path:
 
 
 def test_lan_apagado_por_defecto():
-    env = {k: v for k, v in os.environ.items() if k not in ("FAENA_PLATAFORMA_LAN", "FAENA_HOST", "FAENA_CODIGO_ACCESO")}
-    env["FAENA_DB"] = os.devnull
-    salida = subprocess.check_output([sys.executable, "-c", "from faena import config; print(config.PLATAFORMA_LAN, config.HOST)"],
+    env = {k: v for k, v in os.environ.items() if k not in ("ROHI_PLATAFORMA_LAN", "ROHI_HOST", "ROHI_CODIGO_ACCESO")}
+    env["ROHI_DB"] = os.devnull
+    salida = subprocess.check_output([sys.executable, "-c", "from rohi import config; print(config.PLATAFORMA_LAN, config.HOST)"],
                                      cwd=RAIZ, env=env, text=True)
     assert salida.split() == ["False", "127.0.0.1"]
-    env["FAENA_PLATAFORMA_LAN"] = "1"
-    salida = subprocess.check_output([sys.executable, "-c", "from faena import config; print(config.PLATAFORMA_LAN, config.HOST, len(config.CODIGO_ACCESO))"],
+    env["ROHI_PLATAFORMA_LAN"] = "1"
+    salida = subprocess.check_output([sys.executable, "-c", "from rohi import config; print(config.PLATAFORMA_LAN, config.HOST, len(config.CODIGO_ACCESO))"],
                                      cwd=RAIZ, env=env, text=True)
     assert salida.split() == ["True", "0.0.0.0", "8"]
 
@@ -65,14 +64,14 @@ def test_lan_exige_codigo_y_lo_guarda_en_cookie(cliente, monkeypatch):
     assert "HttpOnly" in r.headers["set-cookie"]
     assert cliente.get("/camara").status_code == 200                     # ahora con la cookie
     assert cliente.get("/api/inventario").status_code == 200
-    # el código y el QR solo se entregan al Mac, aunque el teléfono ya tenga la cookie
+    # el código y el QR solo se entregan al computador, aunque el teléfono ya tenga la cookie
     assert cliente.get("/api/acceso-movil").status_code == 403
 
 
 def test_el_mac_entra_sin_codigo(cliente, monkeypatch):
     monkeypatch.setattr(config, "PLATAFORMA_LAN", True)
     monkeypatch.setattr(acceso_movil, "ip_lan", lambda: "192.168.1.20")
-    from faena import app as A
+    from rohi import app as A
     local = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874")
     assert local.get("/camara").status_code == 200
     r = local.get("/api/acceso-movil").json()
@@ -82,7 +81,7 @@ def test_el_mac_entra_sin_codigo(cliente, monkeypatch):
 
 def test_tunel_por_127_0_0_1_igual_exige_codigo(cliente, monkeypatch):
     monkeypatch.setattr(config, "PLATAFORMA_LAN", True)
-    from faena import app as A
+    from rohi import app as A
     tunel = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874")
     for cab in ({"cf-connecting-ip": "203.0.113.9"}, {"x-forwarded-for": "203.0.113.9"}):
         assert tunel.get("/camara", headers=cab).status_code == 401
@@ -96,9 +95,9 @@ def test_tunel_por_127_0_0_1_igual_exige_codigo(cliente, monkeypatch):
 
 
 def test_acceso_movil_sin_lan_explica_como_activarlo(cliente):
-    from faena import app as A
+    from rohi import app as A
     r = TestClient(A.app, client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8874").get("/api/acceso-movil").json()
-    assert r["lan"] is False and "FAENA_PLATAFORMA_LAN=1" in r["como_activar"]
+    assert r["lan"] is False and "ROHI_PLATAFORMA_LAN=1" in r["como_activar"]
 
 
 def test_subida_desde_el_iphone_en_modo_demo(cliente, tmp_path):

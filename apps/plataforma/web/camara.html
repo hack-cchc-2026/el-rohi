@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FAENA Cámara">
+<meta name="apple-mobile-web-app-title" content="ROHI Cámara">
 <meta name="theme-color" content="#12263a">
-<title>FAENA · Cámara del recorrido</title>
+<title>ROHI · Cámara del recorrido</title>
 <style>
   :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
     --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; --violeta: #6b4fbb; }
@@ -64,7 +64,7 @@
 <body>
 <header>
   <div class="logo">F</div>
-  <div><h1>FAENA <span>AI</span> · Cámara</h1><div class="sub">Recorrido diario de la obra</div></div>
+  <div><h1>ROHI <span>AI</span> · Cámara</h1><div class="sub">Recorrido diario de la obra</div></div>
 </header>
 
 <main>
@@ -146,15 +146,15 @@ function subir(archivo) {
   xhr.onload = () => {
     bloquear(false);
     const r = xhr.response || {};
-    if(r.en_vision){alert("Video recibido. Abre FAENA Vision en el Mac, actualiza la lista y autoriza el análisis en AWS.");return}
-    if (xhr.status === 401) return aviso("Falta el código de acceso. Vuelve a escanear el QR que aparece en el Mac.", "error");
+    if(r.en_vision){alert("Video recibido. Abre ROHI Vision en el computador, actualiza la lista y autoriza el análisis en AWS.");return}
+    if (xhr.status === 401) return aviso("Falta el código de acceso. Vuelve a escanear el QR que aparece en el computador.", "error");
     if (xhr.status >= 400 || r.error) return aviso(esc(r.error || `Error ${xhr.status} al analizar el video.`), "error");
     aviso("");
     $("#nombre").value = nombrePorDefecto();
     $("#es-base").checked = false;
     mostrar(r);
   };
-  xhr.onerror = () => { bloquear(false); aviso("Se cortó la conexión con el Mac. Revisa que el iPhone siga en la misma wifi e inténtalo de nuevo.", "error"); };
+  xhr.onerror = () => { bloquear(false); aviso("Se cortó la conexión con el computador. Revisa que el celular siga en la misma wifi e inténtalo de nuevo.", "error"); };
   xhr.send(fd);
 }
 
