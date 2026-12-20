@@ -17,19 +17,19 @@
   .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 21px; flex: none; }
   header h1 { font-size: 18px; margin: 0; } header h1 span { color: var(--naranja); }
   header .sub { font-size: 13px; opacity: .8; }
-  main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
-  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; }
-  h2 { font-size: 17px; margin: 0 0 10px; } h3 { font-size: 15px; margin: 16px 0 8px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .card { background: #fff; border-radius: 18px; box-shadow: 0 2px 8px rgba(18,38,58,.08); padding: 20px 18px; }
+  h2 { font-size: 19px; margin: 0 0 12px; } h3 { font-size: 15px; margin: 16px 0 8px; }
   .grande { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 76px; border: 0; border-radius: 16px;
     font-size: 21px; font-weight: 800; cursor: pointer; text-align: center; padding: 14px; }
   .grabar { background: var(--naranja); color: #fff; box-shadow: 0 4px 14px rgba(242,107,29,.35); }
   .galeria { background: var(--gris-2); color: var(--texto); min-height: 60px; font-size: 17px; margin-top: 10px; }
   .grande.bloqueado { opacity: .45; pointer-events: none; }
-  label.campo { display: block; font-size: 13px; color: var(--suave); margin: 14px 0 4px; }
+  label.campo { display: block; font-size: 15px; color: var(--suave); margin: 18px 0 6px; }
   input[type=text] { width: 100%; border: 1px solid var(--gris-2); border-radius: 12px; padding: 13px 12px; font-size: 17px; }
-  .check { display: flex; gap: 10px; align-items: center; font-size: 15px; margin-top: 12px; }
-  .check input { width: 22px; height: 22px; }
-  .consejos { margin: 0; padding-left: 18px; font-size: 14px; color: var(--suave); line-height: 1.45; }
+  .check { display: flex; gap: 12px; align-items: center; font-size: 16px; margin-top: 14px; min-height: 44px; }
+  .check input { width: 26px; height: 26px; flex: none; accent-color: var(--naranja); }
+  .consejos { margin: 0; padding-left: 20px; font-size: 16px; color: var(--suave); line-height: 1.55; display: grid; gap: 6px; }
   .barra { height: 16px; background: var(--gris-2); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
   .barra div { height: 100%; width: 0; background: var(--naranja); transition: width .2s; }
   .barra.analizando div { width: 100% !important; background: repeating-linear-gradient(45deg, var(--naranja) 0 14px, #ff9a5c 14px 28px);
@@ -37,7 +37,7 @@
   @keyframes mover { to { background-position: 40px 0; } }
   .aviso { padding: 12px; border-radius: 12px; background: #fff4e5; color: #8a5a00; font-size: 15px; margin-top: 10px; line-height: 1.4; }
   .error { background: #fdecec; color: #a12b2b; } .ok { background: #e3f6ea; color: #17663a; }
-  .muted { color: var(--suave); font-size: 13px; }
+  .muted { color: var(--suave); font-size: 14px; line-height: 1.45; }
   .chip { display: inline-block; background: var(--gris-2); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .chip.demo { background: #fff4e5; color: #8a5a00; }
   .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
@@ -46,8 +46,8 @@
   .sala { border: 1px solid var(--gris-2); border-radius: 12px; overflow: hidden; margin-top: 10px; }
   .sala-cab { background: var(--azul); color: #fff; padding: 9px 12px; font-weight: 700; display: flex; justify-content: space-between; }
   .tira { display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: #0e1d2c; }
-  .tira img { height: 64px; border-radius: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tira img { height: 84px; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
   th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
   th { background: var(--gris); font-size: 12px; color: var(--suave); }
   td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -220,7 +220,7 @@ $("#nombre").value = nombrePorDefecto();
 
 fetch("/api/inventario").then((r) => r.json()).then((r) => {
   if (r.error) return aviso(esc(r.error), "error");
-  $("#info-vision").textContent = (r.vision_real ? r.vision : "Visión en modo demo: conteos de ejemplo, sin IA ni costo.")
+  $("#info-vision").textContent = (r.vision_real ? "Visión: IA de Amazon Bedrock." : "Visión en modo demo: conteos de ejemplo, sin IA ni costo.")
     + (r.base ? "" : " Todavía no hay base: el primer recorrido que subas quedará como base.");
 }).catch(() => {});
 </script>
