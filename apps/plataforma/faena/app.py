@@ -350,7 +350,7 @@ async def subir_recorrido(req: Request):
 
 # ------------------------------------------------------------------------------------------ agente del recorrido
 async def agente_pagina(_):
-    return FileResponse(WEB / "agente.html")
+    return FileResponse(WEB / "agente.html", headers={"Cache-Control": "no-cache"})
 
 
 async def agente_subir(req: Request):
