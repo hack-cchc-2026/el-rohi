@@ -1,4 +1,4 @@
-# FAENA AI · Arquitectura actual y propuesta
+# ROHI, Inteligencia Operacional Constructiva · Arquitectura actual y propuesta
 
 Revisado el 20/12/2026 contra el código de `main` (commit `501a3c5`, PR 1 a 18) y contra la cuenta AWS del proyecto
 (`861477414655`, región `us-east-2`) con consultas de solo lectura. Lo que no se pudo verificar no aparece como operativo.

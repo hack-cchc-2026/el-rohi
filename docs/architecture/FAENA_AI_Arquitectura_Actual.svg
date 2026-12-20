@@ -25,7 +25,7 @@
 </defs>
 <rect width="3840" height="2160" fill="#FFFFFF"/>
 <rect x="20" y="20" width="3800" height="2120" rx="10" fill="none" stroke="#9AA5B5" stroke-width="2.5" stroke-dasharray="8 8"/>
-<text x="80.0" y="100.0" font-family="Arial, Helvetica, sans-serif" font-size="54" fill="#16243D" text-anchor="start" font-weight="bold">ROHI | Arquitectura actual</text>
+<text x="80.0" y="100.0" font-family="Arial, Helvetica, sans-serif" font-size="54" fill="#16243D" text-anchor="start" font-weight="bold">ROHI, Inteligencia Operacional Constructiva | Arquitectura actual</text>
 <text x="80.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#3B4656" text-anchor="start" font-style="italic">Del video del recorrido al resultado por partida · verificado el 20/12/2026 en el código y en AWS (solo lectura)</text>
 <rect x="40" y="215" width="400" height="1895" rx="10" fill="#F3F5F8" stroke="#8A94A6" stroke-width="3" stroke-dasharray="6 6"/>
 <text x="240.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#3B4656" text-anchor="middle" font-weight="bold">Terreno</text>
