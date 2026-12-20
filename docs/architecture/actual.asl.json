@@ -1,0 +1,27 @@
+{
+  "StartAt": "Analizar",
+  "States": {
+    "Analizar": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:faena-vision-demo",
+      "End": true,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ]
+    },
+    "MarcarError": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:faena-vision-demo",
+      "Next": "Fallo"
+    },
+    "Fallo": {
+      "Type": "Fail"
+    }
+  }
+}

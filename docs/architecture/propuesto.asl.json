@@ -1,0 +1,123 @@
+{
+  "StartAt": "Preparar",
+  "TimeoutSeconds": 7200,
+  "States": {
+    "Preparar": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:Preparar",
+      "TimeoutSeconds": 850,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ],
+      "Next": "AnalisisVisual"
+    },
+    "AnalisisVisual": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:AdaptadorFlow",
+      "TimeoutSeconds": 850,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ],
+      "Next": "Usar3D"
+    },
+    "Usar3D": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.usar3D",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.usar3D",
+              "BooleanEquals": true
+            },
+            {
+              "Variable": "$.video",
+              "BooleanEquals": true
+            }
+          ],
+          "Next": "SolicitarGPU"
+        }
+      ],
+      "Default": "Consolidar"
+    },
+    "SolicitarGPU": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "TimeoutSeconds": 3600,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ],
+      "Next": "Consolidar",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-2:000000000000:function:SolicitarGPU",
+        "Payload": {
+          "trabajo.$": "$",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.mapa"
+    },
+    "Consolidar": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:Consolidar",
+      "TimeoutSeconds": 850,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ],
+      "Next": "Publicar"
+    },
+    "Publicar": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:Publicar",
+      "TimeoutSeconds": 850,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarcarError"
+        }
+      ],
+      "Next": "Listo"
+    },
+    "Listo": {
+      "Type": "Succeed"
+    },
+    "MarcarError": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-2:000000000000:function:MarcarError",
+      "Next": "Fallo"
+    },
+    "Fallo": {
+      "Type": "Fail"
+    }
+  }
+}

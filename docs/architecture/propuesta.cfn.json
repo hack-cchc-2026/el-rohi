@@ -1,0 +1,358 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "FAENA - Diseno opcional. Requiere adaptadores y roles externos. No inicia instancias.",
+  "Parameters": {
+    "PrepararArn": {
+      "Type": "String"
+    },
+    "AdaptadorFlowArn": {
+      "Type": "String"
+    },
+    "SolicitarGPUArn": {
+      "Type": "String"
+    },
+    "ConsolidarArn": {
+      "Type": "String"
+    },
+    "PublicarArn": {
+      "Type": "String"
+    },
+    "MarcarErrorArn": {
+      "Type": "String"
+    },
+    "RolEstadosArn": {
+      "Type": "String"
+    },
+    "DetectorArn": {
+      "Type": "String"
+    },
+    "VerificadorArn": {
+      "Type": "String"
+    },
+    "RolFlujoArn": {
+      "Type": "String"
+    },
+    "AmiLingBot": {
+      "Type": "AWS::EC2::Image::Id"
+    },
+    "TipoGPU": {
+      "Type": "String"
+    },
+    "PerfilGPUArn": {
+      "Type": "String"
+    },
+    "GrupoPrivado": {
+      "Type": "String"
+    },
+    "SubredPrivada": {
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "Recorrido": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "RoleArn": {
+          "Ref": "RolEstadosArn"
+        },
+        "StateMachineType": "STANDARD",
+        "Definition": {
+          "StartAt": "Preparar",
+          "TimeoutSeconds": 7200,
+          "States": {
+            "Preparar": {
+              "Type": "Task",
+              "Resource": {
+                "Ref": "PrepararArn"
+              },
+              "TimeoutSeconds": 850,
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "MarcarError"
+                }
+              ],
+              "Next": "AnalisisVisual"
+            },
+            "AnalisisVisual": {
+              "Type": "Task",
+              "Resource": {
+                "Ref": "AdaptadorFlowArn"
+              },
+              "TimeoutSeconds": 850,
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "MarcarError"
+                }
+              ],
+              "Next": "Usar3D"
+            },
+            "Usar3D": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "And": [
+                    {
+                      "Variable": "$.usar3D",
+                      "IsPresent": true
+                    },
+                    {
+                      "Variable": "$.usar3D",
+                      "BooleanEquals": true
+                    },
+                    {
+                      "Variable": "$.video",
+                      "BooleanEquals": true
+                    }
+                  ],
+                  "Next": "SolicitarGPU"
+                }
+              ],
+              "Default": "Consolidar"
+            },
+            "SolicitarGPU": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+              "TimeoutSeconds": 3600,
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "MarcarError"
+                }
+              ],
+              "Next": "Consolidar",
+              "Parameters": {
+                "FunctionName": {
+                  "Ref": "SolicitarGPUArn"
+                },
+                "Payload": {
+                  "trabajo.$": "$",
+                  "token.$": "$$.Task.Token"
+                }
+              },
+              "ResultPath": "$.mapa"
+            },
+            "Consolidar": {
+              "Type": "Task",
+              "Resource": {
+                "Ref": "ConsolidarArn"
+              },
+              "TimeoutSeconds": 850,
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "MarcarError"
+                }
+              ],
+              "Next": "Publicar"
+            },
+            "Publicar": {
+              "Type": "Task",
+              "Resource": {
+                "Ref": "PublicarArn"
+              },
+              "TimeoutSeconds": 850,
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "MarcarError"
+                }
+              ],
+              "Next": "Listo"
+            },
+            "Listo": {
+              "Type": "Succeed"
+            },
+            "MarcarError": {
+              "Type": "Task",
+              "Resource": {
+                "Ref": "MarcarErrorArn"
+              },
+              "Next": "Fallo"
+            },
+            "Fallo": {
+              "Type": "Fail"
+            }
+          }
+        }
+      }
+    },
+    "Contraste": {
+      "Type": "AWS::Bedrock::Flow",
+      "Properties": {
+        "Name": "FaenaContrastePropuesto",
+        "ExecutionRoleArn": {
+          "Ref": "RolFlujoArn"
+        },
+        "Definition": {
+          "Nodes": [
+            {
+              "Name": "Entrada",
+              "Type": "Input",
+              "Configuration": {
+                "Input": {}
+              },
+              "Outputs": [
+                {
+                  "Name": "document",
+                  "Type": "Object"
+                }
+              ]
+            },
+            {
+              "Name": "Detector",
+              "Type": "LambdaFunction",
+              "Configuration": {
+                "LambdaFunction": {
+                  "LambdaArn": {
+                    "Ref": "DetectorArn"
+                  }
+                }
+              },
+              "Inputs": [
+                {
+                  "Name": "payload",
+                  "Type": "Object",
+                  "Expression": "$.data"
+                }
+              ],
+              "Outputs": [
+                {
+                  "Name": "functionResponse",
+                  "Type": "Object"
+                }
+              ]
+            },
+            {
+              "Name": "Verificador",
+              "Type": "LambdaFunction",
+              "Configuration": {
+                "LambdaFunction": {
+                  "LambdaArn": {
+                    "Ref": "VerificadorArn"
+                  }
+                }
+              },
+              "Inputs": [
+                {
+                  "Name": "payload",
+                  "Type": "Object",
+                  "Expression": "$.data"
+                }
+              ],
+              "Outputs": [
+                {
+                  "Name": "functionResponse",
+                  "Type": "Object"
+                }
+              ]
+            },
+            {
+              "Name": "Salida",
+              "Type": "Output",
+              "Configuration": {
+                "Output": {}
+              },
+              "Inputs": [
+                {
+                  "Name": "document",
+                  "Type": "Object",
+                  "Expression": "$.data"
+                }
+              ]
+            }
+          ],
+          "Connections": [
+            {
+              "Name": "Enlace0",
+              "Type": "Data",
+              "Source": "Entrada",
+              "Target": "Detector",
+              "Configuration": {
+                "Data": {
+                  "SourceOutput": "document",
+                  "TargetInput": "payload"
+                }
+              }
+            },
+            {
+              "Name": "Enlace1",
+              "Type": "Data",
+              "Source": "Detector",
+              "Target": "Verificador",
+              "Configuration": {
+                "Data": {
+                  "SourceOutput": "functionResponse",
+                  "TargetInput": "payload"
+                }
+              }
+            },
+            {
+              "Name": "Enlace2",
+              "Type": "Data",
+              "Source": "Verificador",
+              "Target": "Salida",
+              "Configuration": {
+                "Data": {
+                  "SourceOutput": "functionResponse",
+                  "TargetInput": "document"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "PlantillaGPU": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateData": {
+          "ImageId": {
+            "Ref": "AmiLingBot"
+          },
+          "InstanceType": {
+            "Ref": "TipoGPU"
+          },
+          "IamInstanceProfile": {
+            "Arn": {
+              "Ref": "PerfilGPUArn"
+            }
+          },
+          "MetadataOptions": {
+            "HttpTokens": "required"
+          },
+          "NetworkInterfaces": [
+            {
+              "DeviceIndex": 0,
+              "AssociatePublicIpAddress": false,
+              "Groups": [
+                {
+                  "Ref": "GrupoPrivado"
+                }
+              ],
+              "SubnetId": {
+                "Ref": "SubredPrivada"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
