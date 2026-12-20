@@ -1,0 +1,290 @@
+{
+ "foto_001.jpg": {
+  "escena": "Dos pilas de materiales de construcción en un sitio de obra.",
+  "final": {
+   "sacos": {
+    "nova": 12,
+    "confirmado": true,
+    "qwen": 30
+   },
+   "ladrillo": {
+    "nova": null,
+    "confirmado": true,
+    "qwen": null
+   }
+  }
+ },
+ "foto_002.jpg": {
+  "escena": "Tres pilas de ladrillos envueltos en plástico en un sitio de construcción.",
+  "final": {
+   "ladrillo": {
+    "nova": 3,
+    "confirmado": true,
+    "qwen": null
+   }
+  }
+ },
+ "foto_003.jpg": {
+  "escena": "Saco de cemento apilados",
+  "final": {
+   "sacos": {
+    "nova": 4,
+    "confirmado": true,
+    "qwen": 4
+   }
+  }
+ },
+ "foto_004.jpg": {
+  "escena": "Saco de cemento apilados en pallet de madera.",
+  "final": {
+   "sacos": {
+    "nova": 6,
+    "confirmado": true,
+    "qwen": 8
+   }
+  }
+ },
+ "foto_005.jpg": {
+  "escena": "Foto de una obra de construcción con materiales almacenados.",
+  "final": {
+   "sacos": {
+    "nova": 4,
+    "confirmado": true,
+    "qwen": 3
+   },
+   "ladrillo": {
+    "nova": null,
+    "confirmado": true,
+    "qwen": 120
+   }
+  }
+ },
+ "foto_006.jpg": {
+  "escena": "Dos pilas de ladrillos embalados en plástico en un almacén.",
+  "final": {
+   "ladrillo": {
+    "nova": 2,
+    "confirmado": true,
+    "qwen": null
+   }
+  }
+ },
+ "foto_007.jpg": {
+  "error": "An error occurred (ModelErrorException) when calling the Converse operation: Model produced invalid "
+ },
+ "foto_008.jpg": {
+  "escena": "Interior de una sala de construcción con muros de concreto y ventana.",
+  "final": {
+   "hormigon": {
+    "nova": null,
+    "confirmado": false,
+    "qwen": null
+   }
+  }
+ },
+ "foto_009.jpg": {
+  "escena": "Saco de cemento en una paleta de madera.",
+  "final": {
+   "sacos": {
+    "nova": 20,
+    "confirmado": true,
+    "qwen": 48
+   },
+   "madera_elaborada": {
+    "nova": 1,
+    "confirmado": false,
+    "qwen": null
+   }
+  }
+ },
+ "foto_010.jpg": {
+  "escena": "Pila de ladrillos en una obra de construcción",
+  "final": {
+   "ladrillo": {
+    "nova": null,
+    "confirmado": true,
+    "qwen": 67
+   }
+  }
+ },
+ "foto_011.jpg": {
+  "escena": "Saco de cemento en el suelo",
+  "final": {
+   "sacos": {
+    "nova": 1,
+    "confirmado": true,
+    "qwen": 1
+   }
+  }
+ },
+ "foto_012.jpg": {
+  "escena": "Foto de una obra de construcción con materiales almacenados.",
+  "final": {
+   "sacos": {
+    "nova": 3,
+    "confirmado": true,
+    "qwen": 3
+   }
+  }
+ },
+ "foto_013.jpg": {
+  "escena": "Foto de una obra de construcción con materiales almacenados.",
+  "final": {
+   "ladrillo": {
+    "nova": 120,
+    "confirmado": true,
+    "qwen": null
+   },
+   "plancha_yeso_fibrocemento": {
+    "nova": 20,
+    "confirmado": false,
+    "qwen": null
+   }
+  }
+ },
+ "foto_014.jpg": {
+  "escena": "Escalera de hormigón en construcción con andamio de metal.",
+  "final": {
+   "hormigon": {
+    "nova": 1,
+    "confirmado": false,
+    "qwen": null
+   },
+   "perfil_acero": {
+    "nova": 1,
+    "confirmado": false,
+    "qwen": null
+   }
+  }
+ },
+ "foto_015.jpg": {
+  "escena": "Foto de un recorrido en una obra de construcción en Chile.",
+  "final": {
+   "sacos": {
+    "nova": 2,
+    "confirmado": true,
+    "qwen": 1
+   },
+   "ladrillo": {
+    "nova": null,
+    "confirmado": true,
+    "qwen": 48
+   }
+  }
+ },
+ "foto_016.jpg": {
+  "escena": "Foto de un balde y ladrillos apilados",
+  "final": {
+   "ladrillo": {
+    "nova": 12,
+    "confirmado": true,
+    "qwen": 16
+   },
+   "bidon_plastico": {
+    "nova": 1,
+    "confirmado": true,
+    "qwen": 1
+   }
+  }
+ },
+ "foto_017.jpg": {
+  "escena": "Foto de ladrillos apilados en una obra de construcción.",
+  "final": {
+   "ladrillo": {
+    "nova": 16,
+    "confirmado": true,
+    "qwen": 16
+   }
+  }
+ },
+ "foto_018.jpg": {
+  "escena": "Sala de reuniones con mesa y sillas.",
+  "final": {
+   "madera_elaborada": {
+    "nova": 1,
+    "confirmado": false,
+    "qwen": null
+   }
+  }
+ },
+ "foto_019.jpg": {
+  "escena": "Saco de cemento acopiado en una bodega de construcción.",
+  "final": {
+   "sacos": {
+    "nova": 16,
+    "confirmado": true,
+    "qwen": 16
+   }
+  }
+ },
+ "foto_020.jpg": {
+  "escena": "Pallet con ladrillos apilados en una obra de construcción.",
+  "final": {
+   "ladrillo": {
+    "nova": 1,
+    "confirmado": true,
+    "qwen": null
+   }
+  }
+ },
+ "foto_021.jpg": {
+  "escena": "Foto de una obra de construcción con materiales acopiados.",
+  "final": {
+   "sacos": {
+    "nova": 16,
+    "confirmado": true,
+    "qwen": 48
+   },
+   "ladrillo": {
+    "nova": 120,
+    "confirmado": true,
+    "qwen": 120
+   }
+  }
+ },
+ "foto_022.jpg": {
+  "escena": "Montacargas con sacos de cemento",
+  "final": {
+   "sacos": {
+    "nova": 1,
+    "confirmado": true,
+    "qwen": 24
+   }
+  }
+ },
+ "foto_023.jpg": {
+  "escena": "Ladrillos de arcilla acopiados en el suelo.",
+  "final": {
+   "ladrillo": {
+    "nova": 6,
+    "confirmado": true,
+    "qwen": 6
+   }
+  }
+ },
+ "foto_024.jpg": {
+  "escena": "Foto de una bodega con materiales de construcción almacenados.",
+  "final": {
+   "sacos": {
+    "nova": 8,
+    "confirmado": true,
+    "qwen": 5
+   },
+   "ladrillo": {
+    "nova": null,
+    "confirmado": true,
+    "qwen": null
+   }
+  }
+ },
+ "foto_025.jpg": {
+  "escena": "Saco de cemento en una paleta de madera.",
+  "final": {
+   "sacos": {
+    "nova": 12,
+    "confirmado": true,
+    "qwen": 8
+   }
+  }
+ }
+}
