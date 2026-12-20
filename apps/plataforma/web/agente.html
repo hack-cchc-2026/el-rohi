@@ -8,48 +8,75 @@
 <meta name="theme-color" content="#12263a">
 <title>FAENA · Agente del recorrido</title>
 <style>
-  :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f3f5f7; --gris-2: #e3e7eb; --texto: #1d2733; --suave: #5b6b7b;
-    --verde: #1f9d55; --rojo: #d64545; --ambar: #c98a00; }
+  :root { --naranja: #f26b1d; --azul: #12263a; --gris: #f2f4f7; --gris-2: #e1e6eb; --texto: #1d2733; --suave: #5b6b7b;
+    --verde: #17803f; --verde-f: #e2f5e9; --rojo: #c23b3b; --ambar: #9a6700; --ambar-f: #fff2cc; --nada: #eceff3; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--gris); color: var(--texto); }
-  header { background: var(--azul); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; display: flex; gap: 12px; align-items: center; }
-  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 21px; flex: none; }
-  header h1 { font-size: 18px; margin: 0; } header .sub { font-size: 13px; opacity: .8; }
-  main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
-  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; }
-  h2 { font-size: 17px; margin: 0 0 10px; } h3 { font-size: 15px; margin: 14px 0 6px; }
-  .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-  .grande { flex: 1 1 220px; min-height: 64px; border: 0; border-radius: 14px; font-size: 18px; font-weight: 800; cursor: pointer; padding: 12px; }
-  .grabar { background: var(--naranja); color: #fff; } .galeria { background: var(--gris-2); color: var(--texto); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--gris); color: var(--texto);
+    font-size: 16px; line-height: 1.45; padding-bottom: env(safe-area-inset-bottom); overflow-x: hidden; }
+  header { background: var(--azul); color: #fff; padding: calc(16px + env(safe-area-inset-top)) 18px 16px; display: flex; gap: 12px; align-items: center; }
+  .logo { width: 42px; height: 42px; border-radius: 11px; background: var(--naranja); display: grid; place-items: center; font-weight: 800; font-size: 22px; flex: none; }
+  header h1 { font-size: 20px; margin: 0; } header .sub { font-size: 14px; opacity: .85; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .card { background: #fff; border-radius: 18px; box-shadow: 0 2px 8px rgba(18,38,58,.08); padding: 20px 18px; min-width: 0; }
+  h2 { font-size: 20px; margin: 0 0 12px; } h3 { font-size: 17px; margin: 22px 0 10px; }
+  .fila { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .fila > div { flex: 1 1 150px; min-width: 0; }
+  .grande { flex: 1 1 220px; min-height: 68px; border: 0; border-radius: 16px; font-size: 19px; font-weight: 800; cursor: pointer; padding: 14px; }
+  .grabar { background: var(--naranja); color: #fff; box-shadow: 0 4px 14px rgba(242,107,29,.3); } .galeria { background: var(--gris-2); color: var(--texto); }
   .bloqueado { opacity: .45; pointer-events: none; }
-  label { font-size: 13px; color: var(--suave); display: block; margin-bottom: 4px; }
-  input[type=date], select { border: 1px solid var(--gris-2); border-radius: 10px; padding: 10px; font-size: 16px; }
-  .barra { height: 8px; background: var(--gris-2); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  label { font-size: 15px; color: var(--suave); display: block; margin-bottom: 6px; }
+  input[type=date], select { width: 100%; min-height: 48px; border: 1px solid var(--gris-2); border-radius: 12px; padding: 10px 12px;
+    font-size: 17px; background: #fff; color: var(--texto); }
+  .barra { height: 12px; background: var(--gris-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
   .barra div { height: 100%; width: 0; background: var(--naranja); transition: width .2s; }
-  .suave { color: var(--suave); font-size: 13px; }
-  ol.pasos { padding-left: 0; list-style: none; margin: 0; display: grid; gap: 8px; }
-  ol.pasos li { border-left: 4px solid var(--gris-2); padding: 6px 10px; background: var(--gris); border-radius: 0 10px 10px 0; }
+  .suave { color: var(--suave); font-size: 15px; }
+  ol.pasos { padding-left: 0; list-style: none; margin: 0; display: grid; gap: 10px; }
+  ol.pasos li { border-left: 5px solid var(--gris-2); padding: 10px 12px; background: var(--gris); border-radius: 0 12px 12px 0; min-width: 0; overflow-wrap: anywhere; }
   ol.pasos li.ok { border-color: var(--verde); } ol.pasos li.error { border-color: var(--rojo); }
   ol.pasos li.corriendo { border-color: var(--naranja); animation: lat 1s infinite alternate; }
   @keyframes lat { to { background: #fff3ea; } }
-  .h { font-weight: 700; } .por { font-size: 13px; color: var(--suave); font-style: italic; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
-  th { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
-  .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .esta { background: #e3f5ea; color: var(--verde); } .revisar { background: #fff4d6; color: var(--ambar); }
-  .no { background: #eceff2; color: var(--suave); }
-  img.mini { width: 84px; height: 60px; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
-  .partida { background: var(--azul); color: #fff; font-weight: 700; }
-  .resumen { display: flex; gap: 10px; flex-wrap: wrap; }
-  .resumen div { flex: 1 1 120px; background: var(--gris); border-radius: 12px; padding: 10px; text-align: center; }
-  .resumen b { display: block; font-size: 26px; }
-  .explica { white-space: pre-wrap; line-height: 1.45; }
-  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; place-items: center; z-index: 9; }
-  #zoom img { max-width: 96vw; max-height: 86vh; border-radius: 8px; } #zoom p { color: #fff; text-align: center; }
+  .h { font-weight: 700; font-size: 17px; }
+  .por { font-size: 14px; color: var(--suave); font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--gris-2); vertical-align: top; }
+  th { font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+  .chip { display: inline-block; padding: 4px 11px; border-radius: 99px; font-size: 14px; font-weight: 700; }
+  .esta { background: var(--verde-f); color: var(--verde); } .revisar { background: var(--ambar-f); color: var(--ambar); }
+  .no { background: var(--nada); color: var(--suave); }
+  .aprox { color: var(--ambar); }
+  img.mini { width: 110px; height: 80px; object-fit: cover; border-radius: 10px; cursor: zoom-in; display: block; }
+  .partida { background: var(--azul); color: #fff; font-weight: 700; font-size: 16px; }
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .resumen div { background: var(--gris); border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .resumen b { display: block; font-size: 30px; line-height: 1.1; margin-bottom: 4px; }
+  .explica { white-space: pre-wrap; line-height: 1.55; font-size: 17px; }
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; place-items: center; z-index: 9; padding: 12px; }
+  #zoom img { max-width: 100%; max-height: 80vh; border-radius: 10px; } #zoom p { color: #fff; text-align: center; font-size: 16px; }
   .error { color: var(--rojo); font-weight: 700; }
-  a { color: var(--azul); }
+  a { color: var(--azul); font-weight: 600; }
+  #lista > div { padding: 12px 0; border-bottom: 1px solid var(--gris-2); font-size: 15px; }
+  /* En el celular cada material es una tarjeta: sin tabla ancha que obligue a mover la pantalla hacia el lado. */
+  @media (max-width: 640px) {
+    .grande { flex-basis: 100%; }
+    table, tbody { display: block; width: 100%; }
+    tr:has(th) { display: none; }
+    tr { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start;
+      border: 1px solid var(--gris-2); border-radius: 14px; margin: 0 0 12px; padding: 12px 14px; background: #fff; }
+    td { display: block; border: 0; padding: 4px 0; min-width: 0; }
+    td.material, td:has(img), td.partida, td[colspan] { grid-column: 1 / -1; }
+    td:empty { display: none; }
+    td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 400; color: var(--suave);
+      text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+    tr:has(td.partida) { display: block; border: 0; padding: 0; margin: 18px 0 8px; background: none; }
+    td.partida { border-radius: 10px; padding: 10px 12px; }
+    td.material { font-weight: 700; font-size: 16px; }
+    td.num { font-size: 20px; font-weight: 800; }
+    td:has(img)::before { display: none !important; }
+    img.mini { width: 100%; height: 180px; margin-top: 6px; }
+  }
 </style>
+
 </head>
 <body>
 <header><div class="logo">F</div><div><h1>Agente del recorrido</h1><div class="sub">Obra Corinto · qué materiales hay en obra para las partidas de la semana</div></div></header>
@@ -112,6 +139,7 @@ const NOMBRES = {ver_plan: 'Revisa qué partidas tocan esta semana', preparar_fo
 const FAM = {pino: 'madera de pino', hormigon: 'hormigón', tineta_pintura: 'tinetas de pintura', malla_sombra: 'malla sombra',
   arido_granel: 'áridos', plancha_acero: 'planchas de acero', perfil_acero: 'perfiles de acero', pernos_tuercas_golillas: 'pernos',
   separadores: 'separadores', malla_acma: 'malla ACMA', sacos: 'sacos', ladrillo: 'ladrillos', fitting_pvc: 'fittings de PVC'};
+const sinCodigos = t => String(t).replace(/\b[a-z]+(?:_[a-z]+)+\b|\b(?:pino|sacos|ladrillo|hormigon)\b/g, k => FAM[k] || k.replace(/_/g, ' '));
 const INICIO_OBRA = '2027-01-04', FIN_OBRA = '2027-07-01';
 let actual = null, timer = null;
 
@@ -167,7 +195,7 @@ function pintar(r) {
       <div class="h">${p.n}. ${esc(NOMBRES[p.herramienta] || p.herramienta)}
         ${p.herramienta === 'verificar_material' ? `<span class="suave">· ${esc(FAM[p.entrada.familia] || p.entrada.familia)} en la foto ${esc(p.entrada.indice)}</span>` : ''}</div>
       ${p.justificacion && r.modo === 'agente' ? `<div class="por">${esc(p.justificacion)}</div>` : ''}
-      <div class="suave">${esc(p.salida || (p.estado === 'corriendo' ? 'Trabajando…' : ''))}${p.segundos != null ? ` · ${p.segundos} s` : ''}</div></li>`).join('');
+      <div class="suave">${esc(sinCodigos(p.salida || (p.estado === 'corriendo' ? 'Trabajando…' : '')))}${p.segundos != null ? ` · ${p.segundos} s` : ''}</div></li>`).join('');
   $('tituloPasos').textContent = r.estado === 'trabajando' ? '2. El agente está trabajando' : '2. Lo que hizo el agente';
   const g = r.gasto || {};
   const est = {trabajando: 'Trabajando… esto toma uno o dos minutos', listo: '✓ Terminado', detenido: 'Detenido', error: 'Error'}[r.estado] || r.estado;
@@ -199,16 +227,18 @@ function resultado(r) {
   let html = '<tr><th>Material</th><th>¿Está?</th><th>Contado</th><th>Comprado</th><th>Foto</th></tr>', item = null;
   for (const f of R.filas) {
     if (f.item !== item) { item = f.item; html += `<tr><td colspan="5" class="partida">${esc(f.item)} · ${esc(f.partida)}</td></tr>`; }
-    html += `<tr><td>${esc(f.codigo)} · ${esc(f.material)}${f.nota ? `<div class="suave">${esc(f.nota)}</div>` : ''}</td>
-      <td>${chip(f.estado)}</td><td>${f.contado != null && f.nota && f.nota.startsWith('Cantidad aproximada') ? '≈ ' : ''}${num(f.contado)}</td><td>${num(f.comprado)} ${esc(f.unidad)}<div class="suave">${esc((f.oc || []).join(', '))}</div></td>
-      <td>${foto(r, f.evidencia)}</td></tr>`;
+    const aprox = f.contado != null && f.nota && f.nota.startsWith('Cantidad aproximada');
+    html += `<tr><td class="material">${esc(f.material)}${f.nota ? `<div class="suave" style="font-weight:400">${esc(f.nota)}</div>` : ''}</td>
+      <td data-l="¿Está?">${chip(f.estado)}</td><td data-l="Contado" class="num${aprox ? ' aprox' : ''}">${aprox ? '≈ ' : ''}${num(f.contado)}</td>
+      <td data-l="Comprado">${num(f.comprado)} ${esc(f.unidad)}</td>
+      <td data-l="${f.evidencia ? 'Foto' : ''}">${foto(r, f.evidencia)}</td></tr>`;
   }
   if (!R.filas.length) html += '<tr><td colspan="5" class="suave">Esa semana no tiene partidas con materiales en la carta Gantt.</td></tr>';
   $('tabla').innerHTML = html;
   $('fuera').innerHTML = R.no_planificado.length
     ? '<tr><th>Qué se vio</th><th>Cantidad</th><th>Seguridad</th><th>Foto</th></tr>' + R.no_planificado.map(x =>
-      `<tr><td>${esc(x.descripcion)}${x.detalles.length ? `<div class="suave">${esc(x.detalles.join(' · '))}</div>` : ''}</td>
-       <td>${num(x.evidencia && x.evidencia.cantidad)}</td><td>${Math.round(x.confianza * 100)}%</td><td>${foto(r, x.evidencia)}</td></tr>`).join('')
+      `<tr><td class="material">${esc(x.descripcion.charAt(0).toUpperCase() + x.descripcion.slice(1))}${x.detalles.length ? `<div class="suave" style="font-weight:400">${esc(x.detalles.join(' · '))}</div>` : ''}</td>
+       <td data-l="Cantidad" class="num">${num(x.evidencia && x.evidencia.cantidad)}</td><td data-l="Seguridad">${Math.round(x.confianza * 100)}%</td><td data-l="Foto">${foto(r, x.evidencia)}</td></tr>`).join('')
     : '<tr><td class="suave">Nada fuera del plan.</td></tr>';
 }
 
