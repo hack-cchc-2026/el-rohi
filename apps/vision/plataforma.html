@@ -1,10 +1,10 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FAENA Vision · Inspecciones</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ROHI Vision · Inspecciones</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#122739;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{background:#102638;color:white}main,header>div{width:min(1150px,93%);margin:auto}header>div,.row,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header>div{height:74px}strong{font-size:22px;letter-spacing:-.7px}strong span{font-weight:400;color:#91ead4}header small{margin-left:auto;color:#98edd4}nav{padding:18px 0;gap:4px;border-bottom:1px solid #dae3e7}button,label,a{display:inline-block;border:1px solid #d2dfe4;color:#183345;background:white;border-radius:9px;padding:11px 16px;font:600 14px Arial;cursor:pointer;text-decoration:none}nav button{background:none;border:none;color:#596b78}button:hover,label:hover,a:hover{box-shadow:0 0 0 2px #31b5a8}.on,.primary{background:#006e65;color:white;border-color:transparent}h1{font-size:clamp(26px,4vw,37px);letter-spacing:-1.1px;margin:25px 0 4px}h2{font-size:19px;margin:16px 0}p,small{color:#536977}p{margin:0 0 16px}section{padding-bottom:40px}.panel,article{padding:20px;border-radius:16px;background:white;border:1px solid #dde6ea;min-width:0;overflow:auto}.grid{display:grid;grid-template-columns:2.2fr 1fr;gap:18px}.drop{text-align:center;background:linear-gradient(125deg,#e2f6f2,#f9fffe);border:1px dashed #67ac9f;border-radius:13px;padding:36px 10px}.drop svg{display:block;margin:auto}.drop label{margin:4px}.drop p{font-size:14px}#phone{text-align:center}#phone img{width:150px;display:block;margin:auto}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}#cards button{padding:0;overflow:hidden;text-align:left}#cards img{width:100%;height:155px;object-fit:cover;background:#19344a}#cards b,#cards small{display:block;padding:6px 16px 12px;overflow-wrap:anywhere}#cards small{padding-bottom:3px}canvas{display:block;width:100%;max-height:64vh;object-fit:contain;background:#102638;border-radius:10px}input[type=range]{flex:1;min-width:85px;accent-color:#007869}.det{display:block;text-align:left;width:100%;margin:7px 0;border-left:5px solid #e69622}.ok{border-left-color:#008578}.det small{display:block;line-height:1.6;font-weight:400}#items{max-height:56vh;overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:12px;text-align:left;border-bottom:1px solid #e8edf1}th{background:#edf5f5}details{margin:14px 0}summary{cursor:pointer}#msg{color:#00685d;margin-top:10px;font-weight:600}[hidden]{display:none!important}button:disabled{opacity:.45}footer{padding:16px 0 45px;border-top:1px solid #d1dee5}#title2,#title3{overflow-wrap:anywhere}
 @media(max-width:760px){.grid{grid-template-columns:1fr}nav button{padding:11px 7px;font-size:13px}.panel,article{padding:12px}header small{font-size:11px}.row{gap:6px}.row button{padding:10px}#items{max-height:none}}
 </style>
-<header><div><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#73e2c7" stroke-width="3"><path d="M2 11V2H11M21 2H30V11M30 21V30H21M11 30H2V21M10 24V9H23M10 16H20"/></svg><strong>FAENA <span>Vision</span></strong><small>● Local + AWS bajo autorización</small></div></header>
-<main><div id="suite" class="row" style="padding-top:16px" hidden><b>FAENA AI</b><a href="http://127.0.0.1:8874/">Obra y recorridos</a><a class="primary" href="/">Vision</a><a href="http://127.0.0.1:8876/conteo">Conteo y validación</a></div><nav><button>01　Captura</button><button disabled>02　Detección</button><button disabled>03　Conteo</button></nav><div id=msg role=status></div>
+<header><div><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#73e2c7" stroke-width="3"><path d="M2 11V2H11M21 2H30V11M30 21V30H21M11 30H2V21M10 24V9H23M10 16H20"/></svg><strong>ROHI <span>Vision</span></strong><small>● Local + AWS bajo autorización</small></div></header>
+<main><div id="suite" class="row" style="padding-top:16px" hidden><b>ROHI</b><a href="http://127.0.0.1:8874/">Obra y recorridos</a><a class="primary" href="/">Vision</a><a href="http://127.0.0.1:8876/conteo">Conteo y validación</a></div><nav><button>01　Captura</button><button disabled>02　Detección</button><button disabled>03　Conteo</button></nav><div id=msg role=status></div>
 <section><h1>Nueva inspección</h1><p>Registra una zona de la obra para identificar materiales y revisar cantidades.</p>
 <div class=grid><article><div class=drop id=drop><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#007c71" stroke-width="2.5"><path d="M7 28V40H41V28M24 32V6M13 17L24 6L35 17"/></svg><h2>Arrastra fotos o videos aquí</h2><p>JPG, HEIC, PNG, WebP · MP4 y MOV hasta 350 MB · AWS hasta 15 min</p><label class=primary>Elegir archivos<input hidden multiple type=file accept="image/*,video/*"></label><label>Tomar foto<input hidden type=file accept="image/*" capture=environment></label><label>Grabar video<input hidden type=file accept="video/*" capture=environment></label></div><div id=stats style="margin-top:15px"></div></article><article id=phone hidden></article></div>
 <h2>Obra y recorridos · Corinto / Lote 2</h2><div id=cards></div></section>
@@ -17,7 +17,7 @@ Fecha del recorrido (por defecto, fecha de análisis) <input type=date id=dia>
 <p id=rango></p><div style="overflow:auto"><table id=plan></table></div>
 <p>OC total por partida. No observado indica falta de evidencia en esta toma. El conteo usa la mejor zona visible sin sumar pasadas. Revisa las propuestas antes de confirmar.</p></article>
 <button id=contar class=primary>Contar zonas del recorrido</button><p id=estadoConteo></p><h2>Resumen de zonas</h2><p id=title3></p><article id=cloudSummary hidden><h2>Bedrock · Revisión de materiales</h2><table id=cloudTable></table><button onclick="csv(false,true)">Descargar CSV de AWS</button></article><article><div class=row><button class=primary onclick="csv(false)">↓ Descargar resumen CSV</button><button onclick="csv(true)">↓ Evidencia por fotograma</button></div><h2>Máximos simultáneos</h2><p>Cada columna muestra su propio máximo en una sola vista. Una caja puede representar una pila. Las unidades manuales corresponden solo a las cajas revisadas. No sumes columnas ni recorridos para calcular stock.</p><table id=summary></table></article></section>
-<footer><small>FAENA Vision　 /　 YOLOv10n · Grounding DINO · CLIP　 /　 Texturas CC0 de Poly Haven</small></footer></main>
+<footer><small>ROHI Vision　 /　 YOLOv10n · Grounding DINO · CLIP　 /　 Texturas CC0 de Poly Haven</small></footer></main>
 <dialog id="zona" style="width:min(94vw,760px);border:0;border-radius:16px;color:#102638">
 <div class=row><strong id=material></strong><button id=cerrar>Cerrar</button></div>
 <canvas id=zoom></canvas><p id=total></p>
@@ -31,7 +31,7 @@ $('lab').hidden=!local;$('suite').hidden=!local
 let pilot=false,job,index=0,timer,rows,detail,busy=false,version=0
 async function api(path,id='',i=0,body=null,name=''){
  const r=await fetch('/v2/'+path,{method:'POST',headers:{'X-Vision':local?'local':sessionStorage.access||'','X-Id':id,'X-Frame':i,'X-Name':encodeURIComponent(name)},body})
- if(!r.ok)throw Error(({403:'Escanea el QR actual desde el Mac.',413:'Archivo demasiado grande.',415:'Formato incompatible.'})[r.status]||'No se pudo procesar. Revisa el archivo y la conexión.')
+ if(!r.ok)throw Error(({403:'Escanea el QR actual desde el computador.',413:'Archivo demasiado grande.',415:'Formato incompatible.'})[r.status]||'No se pudo procesar. Revisa el archivo y la conexión.')
  return path==='frame'?URL.createObjectURL(await r.blob()):r.json()
 }
 function fail(e){$('msg').textContent=e.message;stop()}
@@ -57,7 +57,7 @@ async function upload(files){
  if(busy||!files.length)return
  busy=true;let id,errors=[]
  for(const f of files){
- $('msg').textContent='Procesando en el Mac · '+f.name+' · Mantén esta ventana abierta'
+ $('msg').textContent='Procesando en el computador · '+f.name+' · Mantén esta ventana abierta'
  try{id=(await api('upload','',0,f,f.name)).id}catch(e){errors.push(f.name+' · '+e.message)}
  }
  busy=false;$('msg').textContent=errors.join(' / ');await list();if(id)await openJob(id)
@@ -221,7 +221,7 @@ function report(){
 }
 function csv(full,aws=false){
  let content=(aws?cloudReport():full?detail:rows).map(r=>r.map(x=>'"'+String(x).replace(/^([=+@-])/, "'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));a.download='FAENA-'+job.id.slice(0,8)+(aws?'-aws':full?'-detalle':'-conteo')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));a.download='ROHI-'+job.id.slice(0,8)+(aws?'-aws':full?'-detalle':'-conteo')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 let awsTimer
 function cloud(){
@@ -236,7 +236,7 @@ function cloud(){
    awsTimer=setTimeout(async()=>{try{const j=await api('job',k);if(job.id===k){job=j;cloud()}}catch(e){fail(e)}},5000)
    return
   }
-  el(panel,'p',job.fallo||(local?'Pendiente de autorización. Solo se han procesado las vistas locales.':'Autoriza el análisis desde el Mac.'))
+  el(panel,'p',job.fallo||(local?'Pendiente de autorización. Solo se han procesado las vistas locales.':'Autoriza el análisis desde el computador.'))
   if(local){
    const b=el(panel,'button','Autorizar este video en AWS')
    b.onclick=async()=>{

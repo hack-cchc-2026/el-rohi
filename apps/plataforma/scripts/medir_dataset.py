@@ -3,8 +3,8 @@ y guarda resultado_medicion.json. Tiene costo en Bedrock (unos US$ 0,11 por 25 f
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from faena import agente_recorrido as A, obra_corinto as O, config
-from faena.db import DB
+from rohi import agente_recorrido as A, obra_corinto as O, config
+from rohi.db import DB
 P = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / "datos/dataset_recorrido"; et = json.loads((P / "etiquetas.json").read_text(encoding="utf-8"))["fotos"]
 c = A._cliente(); g = A.Gasto(DB(config.DB_PATH), "medicion"); out = {}
 for nombre, ref in et.items():

@@ -1,14 +1,13 @@
 """Agente del recorrido: cálculos puros (obra_corinto) y ciclo del agente con un Bedrock falso (sin AWS ni costo)."""
 import json
-from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 
-from faena import agente_recorrido as A, semilla
-from faena import obra_corinto as O
-from faena.db import DB
+from rohi import agente_recorrido as A
+from rohi import obra_corinto as O
+from rohi.db import DB
 
 
 def test_todos_los_materiales_tienen_familia():
@@ -128,7 +127,7 @@ class BedrockFalso:
 
 def _db(tmp_path):
     d = DB(tmp_path / "t.db")
-    semilla.cargar(d, entorno="operacion")
+    d.inicializar(); d.set_config("reloj", "real")
     return d
 
 

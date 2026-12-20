@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+<defs>
+<linearGradient id="g_lambda" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C8511B"/><stop offset="1" stop-color="#FF9900"/></linearGradient>
+<linearGradient id="g_proc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C8511B"/><stop offset="1" stop-color="#FF9900"/></linearGradient>
+<linearGradient id="g_video" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C8511B"/><stop offset="1" stop-color="#FF9900"/></linearGradient>
+<linearGradient id="g_s3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3F8624"/><stop offset="1" stop-color="#7AA116"/></linearGradient>
+<linearGradient id="g_disco" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3F8624"/><stop offset="1" stop-color="#7AA116"/></linearGradient>
+<linearGradient id="g_ia" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#055F4E"/><stop offset="1" stop-color="#01A88D"/></linearGradient>
+<linearGradient id="g_sfn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B0084D"/><stop offset="1" stop-color="#FF4F8B"/></linearGradient>
+<linearGradient id="g_ddb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3B1E8C"/><stop offset="1" stop-color="#7B4DE0"/></linearGradient>
+<linearGradient id="g_datos" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3B1E8C"/><stop offset="1" stop-color="#7B4DE0"/></linearGradient>
+<linearGradient id="g_apigw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6B2FD6"/><stop offset="1" stop-color="#A975FF"/></linearGradient>
+<linearGradient id="g_plataforma" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0F1B33"/><stop offset="1" stop-color="#2A3F66"/></linearGradient>
+<linearGradient id="g_red" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0F1B33"/><stop offset="1" stop-color="#2A3F66"/></linearGradient>
+<linearGradient id="g_gasto" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0F1B33"/><stop offset="1" stop-color="#2A3F66"/></linearGradient>
+<linearGradient id="g_ec2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C8511B"/><stop offset="1" stop-color="#FF9900"/></linearGradient>
+<linearGradient id="g_agente" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#055F4E"/><stop offset="1" stop-color="#01A88D"/></linearGradient>
+<linearGradient id="g_chat" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0F1B33"/><stop offset="1" stop-color="#2A3F66"/></linearGradient>
+<marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#16243D"/></marker>
+<marker id="fli" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#16243D"/></marker>
+<marker id="fla" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2F6FE0"/></marker>
+<marker id="flai" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#2F6FE0"/></marker>
+<marker id="fln" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#E8730C"/></marker>
+<marker id="flni" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#E8730C"/></marker>
+</defs>
+<rect width="3840" height="2160" fill="#FFFFFF"/>
+<rect x="20" y="20" width="3800" height="2120" rx="10" fill="none" stroke="#9AA5B5" stroke-width="2.5" stroke-dasharray="8 8"/>
+<text x="80.0" y="100.0" font-family="Arial, Helvetica, sans-serif" font-size="54" fill="#16243D" text-anchor="start" font-weight="bold">ROHI, Inteligencia Operacional Constructiva | Arquitectura actual</text>
+<text x="80.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#3B4656" text-anchor="start" font-style="italic">Del video del recorrido al resultado por partida · verificado el 20/12/2026 en el código y en AWS (solo lectura)</text>
+<rect x="40" y="215" width="400" height="1895" rx="10" fill="#F3F5F8" stroke="#8A94A6" stroke-width="3" stroke-dasharray="6 6"/>
+<text x="240.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#3B4656" text-anchor="middle" font-weight="bold">Terreno</text>
+<g><rect x="210.0" y="294.0" width="60.0" height="132.0" rx="12.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M231.0 306.0 H249.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="240.0" y="482.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">celular</text>
+<text x="240.0" y="517.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">graba el recorrido</text>
+<g><rect x="210.0" y="959.0" width="60.0" height="132.0" rx="12.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M231.0 971.0 H249.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="240.0" y="1147.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Celular</text>
+<text x="240.0" y="1182.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">Vision web</text>
+<g><circle cx="228.0" cy="1635.0" r="24.0" stroke="#E8730C" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M183.0 1722.0 Q186.0 1671.0 228.0 1671.0 Q258.0 1671.0 267.0 1695.0" stroke="#E8730C" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="279.0" cy="1704.0" r="24.0" stroke="#E8730C" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M267.0 1704.0 L276.0 1713.0 L291.0 1695.0" stroke="#E8730C" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="240.0" y="1787.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Jefe de terreno</text>
+<text x="240.0" y="1822.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">revisa y cuenta</text>
+<text x="240.0" y="1857.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">lo dudoso</text>
+<circle cx="135.0" cy="1600" r="25" fill="#16243D"/>
+<text x="135.0" y="1609.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">8</text>
+<rect x="480" y="215" width="3320" height="430" rx="10" fill="none" stroke="#3B4656" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="1785" y="191" width="711" height="48" fill="white"/>
+<text x="2140.0" y="226.5" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#16243D" text-anchor="middle" font-weight="bold">Ingreso · PC de la obra (fuera de AWS)</text>
+<g><rect x="1475.0" y="285.0" width="150" height="150" rx="12.0" fill="url(#g_plataforma)"/><rect x="1505.0" y="318.0" width="90.0" height="21.0" rx="3.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1520.0" cy="328.5" r="3.75" fill="white"/><rect x="1505.0" y="351.0" width="90.0" height="21.0" rx="3.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1520.0" cy="361.5" r="3.75" fill="white"/><rect x="1505.0" y="384.0" width="90.0" height="21.0" rx="3.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1520.0" cy="394.5" r="3.75" fill="white"/></g>
+<text x="1550.0" y="482.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Plataforma ROHI</text>
+<text x="1550.0" y="517.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">recibe el video (wifi o túnel)</text>
+<circle cx="1445.0" cy="295" r="25" fill="#16243D"/>
+<text x="1445.0" y="304.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">1</text>
+<g><rect x="2125.0" y="285.0" width="150" height="150" rx="12.0" fill="url(#g_video)"/><rect x="2155.0" y="327.0" width="90.0" height="66.0" rx="4.5" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2155.0 342.0 H2245.0 M2155.0 378.0 H2245.0 M2185.0 342.0 V378.0 M2215.0 342.0 V378.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="2200.0" y="482.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">OpenCV</text>
+<text x="2200.0" y="517.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">saca las fotos del video</text>
+<circle cx="2095.0" cy="295" r="25" fill="#16243D"/>
+<text x="2095.0" y="304.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">2</text>
+<g><rect x="3225.0" y="285.0" width="150" height="150" rx="12.0" fill="url(#g_datos)"/><ellipse cx="3300.0" cy="324.0" rx="39.0" ry="13.5" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3261.0 324.0 V396.0 Q3300.0 420.0 3339.0 396.0 V324.0 M3261.0 360.0 Q3300.0 384.0 3339.0 360.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="3300.0" y="390.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="white" text-anchor="middle" font-weight="bold">CSV</text></g>
+<text x="3300.0" y="482.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Datos de obra</text>
+<text x="3300.0" y="517.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">Gantt · 41 materiales · OC</text>
+<circle cx="3195.0" cy="295" r="25" fill="#16243D"/>
+<text x="3195.0" y="304.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">3</text>
+<path d="M 325.0 360.0 L 1461.0 360.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="766" y="318" width="269" height="32" fill="white" opacity="0.92"/>
+<text x="900.0" y="344.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="middle" font-style="italic">video del recorrido</text>
+<path d="M 1635.0 360.0 L 2111.0 360.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="480" y="690" width="3200" height="770" rx="10" fill="none" stroke="#16243D" stroke-width="5"/>
+<rect x="480" y="690" width="64" height="64" fill="#16243D"/><path d="M496 732 a10 10 0 0 1 4 -19 a13 13 0 0 1 24 3 a8 8 0 0 1 4 16 Z" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="560.0" y="732.0" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#16243D" text-anchor="start" font-weight="bold">AWS Cloud · Ohio (us-east-2)</text>
+<rect x="1230" y="790" width="2410" height="640" rx="10" fill="none" stroke="#0B7F6E" stroke-width="4"/>
+<rect x="2282" y="768" width="305" height="45" fill="white"/>
+<g><rect x="2292.4" y="768.0" width="44" height="44" rx="3.5" fill="url(#g_ia)"/><path d="M2305.6 781.2 L2314.4 790.0 L2323.2000000000003 781.2 M2305.6 798.8 L2314.4 790.0 L2323.2000000000003 798.8 M2305.6 781.2 V798.8 M2323.2000000000003 781.2 V798.8" stroke="white" stroke-width="2.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2305.6" cy="781.2" r="3.08" fill="#055F4E" stroke="white" stroke-width="1.76"/><circle cx="2323.2000000000003" cy="781.2" r="3.08" fill="#055F4E" stroke="white" stroke-width="1.76"/><circle cx="2314.4" cy="790.0" r="3.08" fill="#055F4E" stroke="white" stroke-width="1.76"/><circle cx="2305.6" cy="798.8" r="3.08" fill="#055F4E" stroke="white" stroke-width="1.76"/><circle cx="2323.2000000000003" cy="798.8" r="3.08" fill="#055F4E" stroke="white" stroke-width="1.76"/></g>
+<text x="2457.0" y="800.8" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#0B7F6E" text-anchor="middle" font-weight="bold">Amazon Bedrock</text>
+<g><rect x="1475.0" y="880.0" width="150" height="150" rx="12.0" fill="url(#g_agente)"/><path d="M1520.0 925.0 L1550.0 955.0 L1580.0 925.0 M1520.0 985.0 L1550.0 955.0 L1580.0 985.0 M1520.0 925.0 V985.0 M1580.0 925.0 V985.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1520.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="1580.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="1550.0" cy="955.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="1520.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="1580.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><rect x="1532.0" y="889.0" width="36.0" height="15.0" rx="4.5" fill="white"/></g>
+<text x="1550.0" y="1077.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Amazon Nova Pro</text>
+<text x="1550.0" y="1112.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">planifica: decide qué</text>
+<text x="1550.0" y="1147.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">herramienta usar</text>
+<circle cx="1445.0" cy="890" r="25" fill="#16243D"/>
+<text x="1445.0" y="899.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">4</text>
+<g><rect x="2125.0" y="880.0" width="150" height="150" rx="12.0" fill="url(#g_ia)"/><path d="M2170.0 925.0 L2200.0 955.0 L2230.0 925.0 M2170.0 985.0 L2200.0 955.0 L2230.0 985.0 M2170.0 925.0 V985.0 M2230.0 925.0 V985.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2170.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="2230.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="2200.0" cy="955.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="2170.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="2230.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/></g>
+<text x="2200.0" y="1077.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Amazon Nova Pro</text>
+<text x="2200.0" y="1112.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">identifica los materiales</text>
+<circle cx="2095.0" cy="890" r="25" fill="#16243D"/>
+<text x="2095.0" y="899.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">5</text>
+<g><rect x="3075.0" y="880.0" width="150" height="150" rx="12.0" fill="url(#g_ia)"/><path d="M3120.0 925.0 L3150.0 955.0 L3180.0 925.0 M3120.0 985.0 L3150.0 955.0 L3180.0 985.0 M3120.0 925.0 V985.0 M3180.0 925.0 V985.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3120.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="3180.0" cy="925.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="3150.0" cy="955.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="3120.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/><circle cx="3180.0" cy="985.0" r="10.5" fill="#055F4E" stroke="white" stroke-width="6.0"/></g>
+<text x="3150.0" y="1077.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Qwen3 VL 235B</text>
+<text x="3150.0" y="1112.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">verifica a ciegas</text>
+<text x="3150.0" y="1147.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">y cuenta dos veces</text>
+<circle cx="3045.0" cy="890" r="25" fill="#16243D"/>
+<text x="3045.0" y="899.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">6</text>
+<path d="M 1550.0 536.1 L 1550.0 874.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<path d="M 2200.0 536.1 L 2200.0 874.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="2219" y="719" width="80" height="32" fill="white" opacity="0.92"/>
+<text x="2225.0" y="745.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="start" font-style="italic">fotos</text>
+<path d="M 1635.0 955.0 L 2111.0 955.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="1815" y="911" width="120" height="32" fill="white" opacity="0.92"/>
+<text x="1875.0" y="937.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="middle" font-style="italic">orquesta</text>
+<path d="M 2285.0 955.0 L 3061.0 955.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="2608" y="911" width="134" height="32" fill="white" opacity="0.92"/>
+<text x="2675.0" y="937.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="middle" font-style="italic">lo dudoso</text>
+<rect x="520" y="790" width="670" height="640" rx="10" fill="none" stroke="#E8730C" stroke-width="5"/>
+<rect x="600" y="770" width="510" height="39" fill="white"/>
+<text x="855.0" y="799.4" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="middle" font-weight="bold">Ruta paralela · Vision serverless</text>
+<g><rect x="595.0" y="870.0" width="90" height="90" rx="7.2" fill="url(#g_apigw)"/><path d="M627.4 893.4 L613.0 915.0 L627.4 936.6 M652.6 893.4 L667.0 915.0 L652.6 936.6" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M634.6 915.0 H645.4" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.7 3.6"/></g>
+<text x="640.0" y="995.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">API Gateway</text>
+<g><rect x="810.0" y="870.0" width="90" height="90" rx="7.2" fill="url(#g_lambda)"/><path d="M835.2 942.0 L851.4 911.4 L842.4 889.8 L833.4 889.8 M842.4 889.8 L867.6 940.2 L878.4 940.2 M851.4 911.4 L860.4 925.8" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="855.0" y="995.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Lambda</text>
+<g><rect x="1025.0" y="870.0" width="90" height="90" rx="7.2" fill="url(#g_sfn)"/><rect x="1059.2" y="884.4" width="21.6" height="14.4" rx="1.8" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="1039.4" y="929.4" width="21.6" height="14.4" rx="1.8" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="1079.0" y="929.4" width="21.6" height="14.4" rx="1.8" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1070.0 898.8 V915.0 M1050.2 929.4 V915.0 H1089.8 V929.4" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="1070.0" y="995.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Step Functions</text>
+<g><rect x="595.0" y="1120.0" width="90" height="90" rx="7.2" fill="url(#g_s3)"/><ellipse cx="640.0" cy="1147.0" rx="27.0" ry="8.1" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M613.0 1147.0 L620.2 1186.6 Q640.0 1195.6 659.8 1186.6 L667.0 1147.0" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="640.0" y="1245.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Amazon S3</text>
+<g><rect x="810.0" y="1120.0" width="90" height="90" rx="7.2" fill="url(#g_ddb)"/><ellipse cx="855.0" cy="1143.4" rx="23.400000000000002" ry="8.1" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M831.6 1143.4 V1186.6 Q855.0 1201.0 878.4 1186.6 V1143.4 M831.6 1165.0 Q855.0 1179.4 878.4 1165.0" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="855.0" y="1245.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">DynamoDB</text>
+<g><rect x="1025.0" y="1120.0" width="90" height="90" rx="7.2" fill="url(#g_ia)"/><path d="M1052.0 1147.0 L1070.0 1165.0 L1088.0 1147.0 M1052.0 1183.0 L1070.0 1165.0 L1088.0 1183.0 M1052.0 1147.0 V1183.0 M1088.0 1147.0 V1183.0" stroke="white" stroke-width="4.0" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1052.0" cy="1147.0" r="6.3" fill="#055F4E" stroke="white" stroke-width="3.6"/><circle cx="1088.0" cy="1147.0" r="6.3" fill="#055F4E" stroke="white" stroke-width="3.6"/><circle cx="1070.0" cy="1165.0" r="6.3" fill="#055F4E" stroke="white" stroke-width="3.6"/><circle cx="1052.0" cy="1183.0" r="6.3" fill="#055F4E" stroke="white" stroke-width="3.6"/><circle cx="1088.0" cy="1183.0" r="6.3" fill="#055F4E" stroke="white" stroke-width="3.6"/></g>
+<text x="1070.0" y="1245.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Nova Lite</text>
+<text x="1070.0" y="1273.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Qwen</text>
+<text x="1070.0" y="1301.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#16243D" text-anchor="middle" font-weight="bold">Gemma</text>
+<text x="855.0" y="1400.0" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#E8730C" text-anchor="middle" font-weight="bold">desplegada, sin validar</text>
+<path d="M 325.0 1025.0 L 516.0 1025.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)" marker-start="url(#fli)"/>
+<rect x="480" y="1505" width="3320" height="605" rx="10" fill="none" stroke="#3B4656" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="1758" y="1481" width="765" height="48" fill="white"/>
+<text x="2140.0" y="1516.5" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#16243D" text-anchor="middle" font-weight="bold">Resultados · PC de la obra (fuera de AWS)</text>
+<g><rect x="3075.0" y="1590.0" width="150" height="150" rx="12.0" fill="url(#g_proc)"/><path d="M3132.0 1632.0 L3108.0 1665.0 L3132.0 1698.0 M3168.0 1632.0 L3192.0 1665.0 L3168.0 1698.0 M3157.5 1626.0 L3142.5 1704.0" stroke="white" stroke-width="6.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="3150.0" y="1787.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Python · consolida</text>
+<text x="3150.0" y="1822.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">mediana de 4 conteos</text>
+<text x="3150.0" y="1857.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">sin sumar tomas repetidas</text>
+<circle cx="3045.0" cy="1600" r="25" fill="#16243D"/>
+<text x="3045.0" y="1609.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="white" text-anchor="middle" font-weight="bold">7</text>
+<rect x="2938.48" y="1568" width="423.04" height="309.1" rx="10" fill="none" stroke="#E8730C" stroke-width="5"/>
+<g><path d="M2311.0 1602.0 H2368.0 L2392.0 1626.0 V1728.0 H2311.0 Z M2368.0 1602.0 V1626.0 H2392.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2326.0 1653.0 H2377.0 M2326.0 1674.0 H2377.0 M2326.0 1695.0 H2362.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="2350.0" y="1787.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Informe por partida</text>
+<text x="2350.0" y="1822.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">Está · Revisar · No observado</text>
+<g><rect x="1487.0" y="1611.0" width="126.0" height="84.0" rx="6.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1535.0 1695.0 L1529.0 1719.0 H1571.0 L1565.0 1695.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1505.0 1674.0 L1529.0 1650.0 L1550.0 1665.0 L1592.0 1629.0" stroke="#16243D" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="1550.0" y="1787.5" font-family="Arial, Helvetica, sans-serif" font-size="38" fill="#16243D" text-anchor="middle" font-weight="bold">Dashboard /agente</text>
+<text x="1550.0" y="1822.5" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#3B4656" text-anchor="middle" font-style="italic">pasos en vivo y fotos</text>
+<path d="M 3150.0 1166.1 L 3150.0 1564.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<path d="M 3065.0 1665.0 L 2439.0 1665.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<path d="M 2265.0 1665.0 L 1639.0 1665.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<path d="M 1550.0 1166.1 L 1550.0 1584.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="1574" y="1274" width="282" height="32" fill="white" opacity="0.92"/>
+<text x="1580.0" y="1300.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="start" font-style="italic">explica el resultado</text>
+<path d="M 1465.0 1665.0 L 329.0 1665.0" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<path d="M 3385.0 360.0 L 3745.0 360.0 L 3745.0 2060.0 L 2350.0 2060.0 L 2350.0 1843.1" fill="none" stroke="#16243D" stroke-width="4" stroke-linejoin="round" marker-end="url(#fl)"/>
+<rect x="2703" y="2019" width="593" height="32" fill="white" opacity="0.92"/>
+<text x="3000.0" y="2045.0" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#16243D" text-anchor="middle" font-style="italic">cruce con el plan de la semana (Gantt y OC)</text>
+</svg>

@@ -2,10 +2,9 @@
 
 **Equipo El Rohi · Hack 2026 CChC (18 al 20 de diciembre de 2026) · track "Agentes para La Obra"**
 
-Agente de recorrido de obra. En el código el sistema se llama FAENA (carpetas, variables `FAENA_*`).
-Arquitectura y diagramas: [`docs/architecture.md`](docs/architecture.md).
+Agente de IA para el recorrido de obra. Arquitectura y diagramas: [`docs/architecture.md`](docs/architecture.md).
 
-El jefe de terreno camina la obra con la cámara del celular. El agente de IA de FAENA mira el video y le dice, partida por
+El jefe de terreno camina la obra con la cámara del celular. El agente de IA de ROHI mira el video y le dice, partida por
 partida de la semana, **qué materiales están, cuáles no se vieron y cuántos hay**, con la foto como evidencia.
 Nadie llena planillas: se graba el recorrido y se recibe el resultado.
 
@@ -48,7 +47,7 @@ Medido el 20/12/2026 con 24 fotos de acopios contadas a mano ([`datos/dataset_re
 La regla de conteo se ajustó con estas mismas fotos, así que hay que confirmarla con fotos nuevas. El fierro de
 enfierradura se reconoce como tal y ya no se confunde con perfiles o planchas.
 
-## 3. Modelos (Amazon Bedrock, región `us-east-2`, perfil `faena`)
+## 3. Modelos (Amazon Bedrock, región `us-east-2`)
 
 | Rol | Modelo | Por qué |
 |---|---|---|
@@ -56,12 +55,13 @@ enfierradura se reconoce como tal y ya no se confunde con perfiles o planchas.
 | Identificar materiales | Amazon Nova Pro | En la prueba de 4 modelos fue el único que no inventó nada |
 | Segunda opinión y conteo | Qwen3 VL 235B | Cuenta mejor las pilas |
 
-Se probaron también Nova 2 Lite y Gemma 3 27B (inventan más). Claude no está habilitado en la cuenta. Rekognition Custom
-Labels se descartó: pide cientos de recuadros dibujados a mano y cuesta unos US$ 4 por hora encendido.
+Se probaron también Nova 2 Lite y Gemma 3 27B (inventan más). Claude en Bedrock no está habilitado en la cuenta.
+Rekognition Custom Labels se descartó: pide cientos de recuadros dibujados a mano y cuesta unos US$ 4 por hora encendido.
 
 ## 4. Cómo correrlo
 
-Requisitos: [uv](https://docs.astral.sh/uv/), Python 3.12 y AWS CLI con el perfil `faena` (`aws login --profile faena`).
+Requisitos: [uv](https://docs.astral.sh/uv/), Python 3.12 y AWS CLI con acceso a Amazon Bedrock. La plataforma usa el
+perfil de AWS CLI `faena` (`aws login --profile faena`); para usar otro, pon `AWS_PROFILE=<perfil>` en `.env`.
 
 ```powershell
 cd apps\plataforma
@@ -70,18 +70,31 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe run.py
 ```
 
-En macOS o Linux es igual, con `.venv/bin/python`. Abre http://127.0.0.1:8000/agente.
+Abre http://127.0.0.1:8000/agente. En Linux se usa `.venv/bin/python`.
 
-- **Desde el iPhone en la misma wifi:** en `apps/plataforma/.env` pon `FAENA_PLATAFORMA_LAN=1` y `FAENA_PORT=8874`; la
-  consola muestra el link con el código de acceso.
+| Página | Para qué |
+|---|---|
+| `/agente` | Subir el video del recorrido y ver en vivo el plan, cada paso del agente y el resultado por partida |
+| `/camara` | Grabar o subir el video desde el celular |
+| `/inventario` | Ver los recorridos analizados y compararlos con el recorrido base |
+
+- **Desde el celular en la misma wifi:** en `apps/plataforma/.env` pon `ROHI_PLATAFORMA_LAN=1` y `ROHI_PORT=8874`; la
+  consola muestra el link con el código de acceso ([`docs/camara_celular.md`](docs/camara_celular.md)).
 - **Desde cualquier red:** `cloudflared tunnel --url http://127.0.0.1:8874` da un link público; se le agrega
-  `/agente?codigo=<código>`. El PC tiene que quedar prendido.
-- **Gasto:** por defecto se detiene a los US$ 20 en el mes (`FAENA_IA_TOPE_MES_USD`). Para no gastar nada,
-  `FAENA_VISION_PROVEEDOR=mock`. Ver [`.env.example`](.env.example). Nunca subas `.env` a git.
-- **Medir de nuevo:** `python scripts/medir_dataset.py` (unos US$ 0,11).
+  `/agente?codigo=<código>`. El computador tiene que quedar prendido.
+- **Gasto:** por defecto se detiene a los US$ 20 en el mes (`ROHI_IA_TOPE_MES_USD`). Para no gastar nada,
+  `ROHI_VISION_PROVEEDOR=mock`. Ver [`.env.example`](.env.example). Nunca subas `.env` a git.
+- **Medir de nuevo:** `python scripts/medir_dataset.py` dentro de `apps/plataforma` (unos US$ 0,11).
 - **Tests:** `.venv\Scripts\python.exe -m pytest` dentro de `apps/plataforma`.
 
-## 5. Datos
+## 5. Ruta en la nube (AWS serverless)
+
+`apps/vision/aws` despliega con CloudFormation la misma revisión de obra como servicio: API Gateway → Lambda → Step
+Functions, con DynamoDB y S3, y los modelos Nova Lite, Qwen3 VL y Gemma 3 en Bedrock. Instrucciones en
+[`apps/vision/aws/README.md`](apps/vision/aws/README.md). Los recursos ya desplegados conservan sus nombres
+(`faena-corinto`, `faena-vision-demo`) porque cambiarlos obliga a desplegar de nuevo.
+
+## 6. Datos
 
 | Archivo | Qué es |
 |---|---|
@@ -94,19 +107,15 @@ En macOS o Linux es igual, con `.venv/bin/python`. Abre http://127.0.0.1:8000/ag
 Todos los datos son sintéticos para el demo. Para agregar fotos al dataset: copiarlas a `fotos/` y agregar las filas a
 `conteo.xlsx` (ver su README).
 
-## 6. Repositorio
+## 7. Repositorio
 
 ```
-apps/plataforma   el agente (faena/agente_recorrido.py, obra_corinto.py), la página /agente, la cámara y los tests
-apps/vision       detección local sin costo (Grounding DINO, SAM, YOLO, CLIP) y la demo en AWS de Joaquín (aws/)
-apps/studio       Dataset Studio: catálogo, anotación y conteo humano ciego
-datos/            la obra y el dataset
-docs/             especificación del demo y documentos de cada app
-scripts/          carta Gantt, modelos locales, tests
+apps/plataforma   el agente (rohi/agente_recorrido.py, obra_corinto.py), las páginas /agente, /camara e /inventario, y los tests
+apps/vision       la ruta serverless en AWS (aws/), el catálogo de la obra (corinto.py) y la evaluación de modelos
+datos/            la obra y el dataset de fotos
+docs/             arquitectura, especificación del demo y uso de la cámara
+scripts/          generador de la carta Gantt
 ```
 
-Fuera del alcance del demo: compras y OC, cotizaciones, valor ganado, control presupuestario y WhatsApp. Ese código sigue
-en `apps/plataforma` (detalle en [`docs/ESTADO.md`](docs/ESTADO.md)).
-
-Colaboración: ramas `fernando/…` y `joaquin/…`, con PR a `main` ([`AGENTS.md`](AGENTS.md)).
-Modelos locales y licencias: [`docs/MODELOS_Y_LICENCIAS.md`](docs/MODELOS_Y_LICENCIAS.md) (YOLO es AGPL-3.0).
+Fuera del alcance: compras y OC, cotizaciones, WhatsApp, valor ganado y control presupuestario.
+Colaboración: ramas por persona y tema, con PR a `main` ([`AGENTS.md`](AGENTS.md)).

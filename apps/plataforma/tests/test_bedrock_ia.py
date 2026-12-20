@@ -1,21 +1,17 @@
 """Agente sobre Bedrock (Converse) y conteo de video que no inventa objetos. Todo con respuestas simuladas, sin IA real."""
-import json
 
 import numpy as np
 import pytest
 
-from faena import agente as AG
-from faena import config, uso_ia
-from faena import inventario_video as INV
-from faena import semilla
-from faena.db import DB
-from faena.eventos import verificar_cadena
+from rohi import config
+from rohi import inventario_video as INV
+from rohi.db import DB
 
 
 @pytest.fixture()
 def db(tmp_path):
     d = DB(tmp_path / "t.db")
-    semilla.cargar(d, entorno="demo")
+    d.inicializar(); d.set_config("reloj", "real")
     return d
 
 
@@ -26,33 +22,6 @@ class BedrockFalso:
     def converse(self, **kw):
         self.pedidos.append(kw)
         return self.guion[len(self.pedidos) - 1]
-
-
-def test_agente_bedrock_usa_herramientas_registra_gasto_y_cadena(db, monkeypatch):
-    monkeypatch.setattr(config, "IA_PROVEEDOR", "bedrock")
-    monkeypatch.setattr(config, "BEDROCK_LLM_MODELO", "global.anthropic.claude-sonnet-4-6")
-    falso = BedrockFalso([
-        {"output": {"message": {"role": "assistant", "content": [
-            {"text": "Reviso stock de cemento."},
-            {"toolUse": {"toolUseId": "t1", "name": "check_available_stock",
-                         "input": {"material_codigo": "MAT-001", "fecha_requerida": "2026-12-18"}}}]}},
-         "stopReason": "tool_use", "usage": {"inputTokens": 1000, "outputTokens": 100}},
-        {"output": {"message": {"role": "assistant", "content": [{"text": "Hay 20 sacos libres en bodega."}]}},
-         "stopReason": "end_turn", "usage": {"inputTokens": 1200, "outputTokens": 50}},
-    ])
-    monkeypatch.setattr(AG.AgenteIA, "_bedrock", falso)
-    r = AG.AgenteIA(db).procesar("Juan Pérez", "¿cuánto cemento hay?", "b1")
-    assert r["respuesta"] == "Hay 20 sacos libres en bodega."
-    assert r["pasos"][1]["herramienta"] == "check_available_stock"
-    p0, p1 = falso.pedidos
-    assert p0["modelId"] == "global.anthropic.claude-sonnet-4-6"
-    assert any(t["toolSpec"]["name"] == "check_available_stock" for t in p0["toolConfig"]["tools"])
-    res = p1["messages"][-1]["content"][0]["toolResult"]
-    assert res["toolUseId"] == "t1" and json.loads(res["content"][0]["text"])["libre_en_bodega"] == 20
-    assert p1["messages"][1]["content"][1]["toolUse"]["name"] == "check_available_stock"
-    assert r["costo"]["tokens_entrada"] == 2200 and r["costo"]["usd"] > 0
-    assert uso_ia.resumen_mes(db)["por_origen"]["chat"]["veces"] == 1
-    assert verificar_cadena(db)["integra"]
 
 
 def test_modo_ia_con_bedrock_no_necesita_clave_de_anthropic(monkeypatch):

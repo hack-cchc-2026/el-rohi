@@ -1,5 +1,5 @@
 """Adapta la consolidación del PR 11 a las filas del HTML del PR 7."""
-from apps.plataforma.faena import obra_corinto as obra
+from apps.plataforma.rohi import obra_corinto as obra
 from apps.vision import corinto
 
 

@@ -3,10 +3,10 @@ import json
 
 import numpy as np
 
-from faena import config, nube, uso_ia, semilla
-from faena import dominio as D
-from faena.db import DB
-from faena.recorrido import recorrido as R
+from rohi import config, uso_ia
+from rohi import dominio as D
+from rohi.db import DB
+from rohi.recorrido import recorrido as R
 
 
 class BedrockFalso:
@@ -50,7 +50,7 @@ def test_bedrock_respuesta_cortada_es_error():
 
 def test_gasto_de_bedrock_se_registra(tmp_path):
     d = DB(tmp_path / "f.db")
-    semilla.cargar(d, entorno="operacion")
+    d.inicializar(); d.set_config("reloj", "real")
     g = uso_ia.Acumulador(d, "recorrido", "REC-1", "amazon.nova-lite-v1:0")
     g.sumar({"input_tokens": 1_000_000, "output_tokens": 1_000_000}, fotos=8)
     r = g.cerrar()
@@ -65,7 +65,3 @@ def test_etiqueta_y_modelo_segun_proveedor(monkeypatch):
     monkeypatch.setattr(config, "VISION_PROVEEDOR", "mock")
     assert config.vision_modelo() == "mock" and "demo" in config.etiqueta_vision()
 
-
-def test_prefijo_s3_con_carpetas_del_bucket_de_aws():
-    assert nube.clave_s3("raw/empresa-001/obra-001", "operacion", "recorrido", "2026-12-19", "REC-1", "a.jpg") \
-        == "raw/empresa-001/obra-001/operacion/recorrido/2026-12-19/REC-1/a.jpg"

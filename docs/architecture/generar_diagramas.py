@@ -1,4 +1,4 @@
-"""Genera los diagramas de arquitectura de FAENA AI (SVG, PNG y draw.io) desde un solo lugar.
+"""Genera los diagramas de arquitectura de ROHI (SVG, PNG y draw.io) desde un solo lugar.
 
 Uso (desde la raíz del repositorio):
     python docs/architecture/generar_diagramas.py            # SVG + .drawio
@@ -388,14 +388,14 @@ def cuerpo_arquitectura(c: Lienzo):
     # ---------- columna exterior (fuera de AWS)
     c.caja(40, 215, 400, 1895, "", "externo", relleno="#F3F5F8")
     c.texto(240, 262, "Fuera de AWS · terreno", 26, GRIS, True)
-    tel = c.nodo(240, 300, "telefono", "iPhone · Safari", ["Graba el recorrido", "en /camara o /agente"], s=110, tt=28, ts=22)
+    tel = c.nodo(240, 300, "telefono", "celular · Safari", ["Graba el recorrido", "en /camara o /agente"], s=110, tt=28, ts=22)
     cel = c.nodo(240, 800, "telefono", "Celular · Vision web", ["Fotos o video;", "ve y corrige"], s=110, tt=28, ts=22)
     hum = c.nodo(240, 1580, "persona", "Jefe de terreno", ["Revisa lo marcado", "«Revisar» y cuenta", "a mano"], num=16, s=110, tt=28, ts=22)
 
     # ---------- bloque 1: ingreso y preparación
-    c.caja(480, 215, 3320, 420, "1 · Ingreso y preparación · PC de la obra (FAENA Plataforma, fuera de AWS)", "punteado")
+    c.caja(480, 215, 3320, 420, "1 · Ingreso y preparación · PC de la obra (ROHI Plataforma, fuera de AWS)", "punteado")
     acc = c.nodo(700, 300, "red", "Acceso remoto", ["Wifi LAN o Cloudflare Tunnel", "link con código de acceso"], num=1)
-    pla = c.nodo(1150, 300, "plataforma", "FAENA Plataforma", ["Starlette + uvicorn", "POST /api/agente/recorrido"], num=2)
+    pla = c.nodo(1150, 300, "plataforma", "ROHI Plataforma", ["Starlette + uvicorn", "POST /api/agente/recorrido"], num=2)
     dis = c.nodo(1600, 300, "disco", "Disco local", ["datos/agente_recorridos", "video, fotos y estado.json"], num=3)
     ocv = c.nodo(2150, 300, "video", "OpenCV", ["preparar_fotogramas", "1 foto cada 0,5–30 s · máx. 300"], num=4)
     c.caja(2640, 262, 1100, 345, "Datos de obra (archivos que ya existen)", "suave", tam=24, color_titulo=GRIS)
@@ -412,7 +412,7 @@ def cuerpo_arquitectura(c: Lienzo):
     c.logo_aws(480, 670, "AWS Cloud · Ohio (us-east-2)")
 
     # ruta paralela serverless (pila faena-corinto)
-    c.caja(520, 770, 950, 680, "FAENA Vision serverless · pila faena-corinto", "pendiente", tam=24)
+    c.caja(520, 770, 950, 680, "ROHI Vision serverless · pila faena-corinto", "pendiente", tam=24)
     k = dict(s=90, tt=25, ts=21)
     api = c.nodo(700, 815, "apigw", "API Gateway (HTTP)", ["carga en partes de 4 MB"], num="A", **k)
     lam = c.nodo(1000, 815, "lambda", "AWS Lambda", ["faena-vision-demo · API"], num="B", **k)
@@ -495,7 +495,7 @@ def arquitectura_actual() -> Lienzo:
     # fuera de AWS
     c.caja(40, 215, 400, 1895, "", "externo", relleno="#F3F5F8")
     c.texto(240, 262, "Terreno", 30, GRIS, True)
-    tel = c.nodo(240, 285, "telefono", "iPhone", ["graba el recorrido"], **K)
+    tel = c.nodo(240, 285, "telefono", "celular", ["graba el recorrido"], **K)
     cel = c.nodo(240, 950, "telefono", "Celular", ["Vision web"], **K)
     hum = c.nodo(240, 1590, "persona", "Jefe de terreno", ["revisa y cuenta", "lo dudoso"], num=8, **K)
     # 1 · ingreso
@@ -542,8 +542,8 @@ def arquitectura_actual() -> Lienzo:
 
 
 FUTURO = [
-    ("s3", "Amazon S3 · respaldo de evidencia", "pendiente",
-     ["Código listo (faena/nube.py): sube cada foto con huella SHA-256.", "Apagado: falta FAENA_S3_BUCKET en .env."]),
+    ("s3", "Amazon S3 · respaldo de evidencia", "futuro",
+     ["Respaldo de cada foto con huella SHA-256.", "Por hacer en la plataforma."]),
     ("datos", "Last Planner", "futuro",
      ["Restricciones y compromisos semanales.", "Hoy el plan sale solo de la carta Gantt."]),
     ("ia", "Claude en Amazon Bedrock", "futuro",
@@ -555,9 +555,9 @@ FUTURO = [
     ("ec2", "Amazon EC2 GPU · LingBot-Map", "futuro",
      ["Reconstrucción 3D para ubicar acopios sin QR.", "Sin instancias en us-east-2."]),
     ("proc", "Detector entrenado", "futuro",
-     ["Con los conteos humanos de Dataset Studio.", "Hoy todos los modelos se usan tal cual."]),
+     ["Con los conteos a mano del dataset de fotos.", "Hoy todos los modelos se usan tal cual."]),
     ("chat", "WhatsApp Business y nota de voz", "futuro",
-     ["Canal que ya usa terreno (código Twilio sandbox).", "Fuera del alcance del demo."]),
+     ["Canal que ya usa terreno.", "Fuera del alcance del demo."]),
 ]
 
 SERVICIOS = [
@@ -680,7 +680,7 @@ def flujo_ia() -> Lienzo:
     c.ficha(930, 1065, 620, "gasto", "Tope de gasto", ["Gasto.antes() corta en US$ 3 por recorrido o US$ 20 al mes"], s=56, tt=22, ts=19)
 
     # --------------------------------------------------- ruta B
-    c.caja(40, 1215, 3760, 895, "B · FAENA Vision serverless (pila faena-corinto, desplegada) · pendiente de validación", "pendiente", tam=28)
+    c.caja(40, 1215, 3760, 895, "B · ROHI Vision serverless (pila faena-corinto, desplegada) · pendiente de validación", "pendiente", tam=28)
     c.ficha(80, 1255, 1180, "sfn", "AWS Step Functions faena-vision-demo orquesta una sola tarea: Analizar → si falla, MarcarError → Fallo",
             ["La API (API Gateway → Lambda) guarda partes en S3 y el cupo en DynamoDB; la misma Lambda analiza."], s=56, tt=22, ts=19)
     HB, YB = 560, 1440
@@ -749,15 +749,15 @@ def a_png(svg: Path, png: Path, w: int, h: int) -> None:
 
 
 def main() -> None:
-    diagramas = [(arquitectura_actual(), "FAENA_AI_Arquitectura_Actual"),
-                 (arquitectura_propuesta(), "FAENA_AI_Arquitectura_Propuesta"),
-                 (flujo_ia(), "FAENA_AI_Flujo_IA")]
+    diagramas = [(arquitectura_actual(), "ROHI_Arquitectura_Actual"),
+                 (arquitectura_propuesta(), "ROHI_Arquitectura_Propuesta"),
+                 (flujo_ia(), "ROHI_Flujo_IA")]
     for c, nombre in diagramas:
         (AQUI / f"{nombre}.svg").write_text(c.svg_texto(), encoding="utf-8")
     # versión vectorial editable pedida: la arquitectura completa
-    shutil.copyfile(AQUI / "FAENA_AI_Arquitectura_Propuesta.svg", AQUI / "FAENA_AI_Arquitectura.svg")
-    (AQUI / "FAENA_AI_Arquitectura.drawio").write_text(
-        '<mxfile host="FAENA generar_diagramas.py">' + "".join(c.drawio_pagina() for c, _ in diagramas) + "</mxfile>\n",
+    shutil.copyfile(AQUI / "ROHI_Arquitectura_Propuesta.svg", AQUI / "ROHI_Arquitectura.svg")
+    (AQUI / "ROHI_Arquitectura.drawio").write_text(
+        '<mxfile host="ROHI generar_diagramas.py">' + "".join(c.drawio_pagina() for c, _ in diagramas) + "</mxfile>\n",
         encoding="utf-8")
     if "--png" in sys.argv:
         for c, nombre in diagramas:

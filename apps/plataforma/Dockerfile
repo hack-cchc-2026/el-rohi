@@ -4,6 +4,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-ENV FAENA_HOST=0.0.0.0 FAENA_PORT=8000
+ENV ROHI_HOST=0.0.0.0 ROHI_PORT=8000
 EXPOSE 8000
 CMD ["python", "run.py"]

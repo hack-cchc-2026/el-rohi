@@ -11,10 +11,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from faena import agente_recorrido as A  # noqa: E402
-from faena import obra_corinto as O  # noqa: E402
-from faena.db import DB  # noqa: E402
-from faena import config  # noqa: E402
+from rohi import agente_recorrido as A  # noqa: E402
+from rohi import obra_corinto as O  # noqa: E402
+from rohi.db import DB  # noqa: E402
+from rohi import config  # noqa: E402
 
 PUNTUADAS = set(O.FAMILIAS) | {"fierro_barras"}
 

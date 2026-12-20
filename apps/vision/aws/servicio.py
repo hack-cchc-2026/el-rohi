@@ -1,4 +1,4 @@
-"""Interfaz de transporte para el HTML existente de FAENA Vision."""
+"""Interfaz de transporte para el HTML existente de ROHI Vision."""
 import base64
 import hashlib
 import hmac
@@ -55,10 +55,10 @@ def handler(event, context):
                 path=='/camara' and event.get('rawQueryString')=='ready=1'):
             return reply(b"""<!doctype html><meta charset=utf-8>
             <meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>FAENA Vision</title>
+            <title>ROHI Vision</title>
             <main style="font:18px system-ui;color:#102838;margin:10vh auto;max-width:30em;padding:1em">
-            <h2>FAENA Vision</h2><p role="status">Conectando con AWS...</p>
-            <form hidden><label>Enlace privado de FAENA
+            <h2>ROHI Vision</h2><p role="status">Conectando con AWS...</p>
+            <form hidden><label>Enlace privado de ROHI
             <input type=password required autocomplete=off style="font:inherit;width:95%"></label>
             <button style="background:#006e64;color:white;padding:1em;margin-top:1em;border:0">Ingresar</button></form></main>
             <script>

@@ -1,6 +1,6 @@
 """Genera la carta Gantt PROPUESTA de la obra desde datos/partidas.csv.
 
-Las duraciones y la secuencia son una propuesta de Claude para que Fernando
+Las duraciones y la secuencia son una propuesta del equipo para que la obra
 las revise: no salen de un documento de la obra. Las fechas se calculan en
 días hábiles de Chile (lunes a viernes, sin feriados) a partir de --inicio.
 
@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "datos"
-INICIO_PROVISIONAL = dt.date(2027, 1, 4)  # lunes; Fernando aún no da la fecha real
+INICIO_PROVISIONAL = dt.date(2027, 1, 4)  # lunes; falta la fecha real
 
 # Feriados nacionales de Chile que caen en días de semana entre enero y agosto de 2027.
 FERIADOS = {
@@ -169,7 +169,7 @@ def escribir_xlsx(tareas: list[dict], inicio: dt.date) -> None:
     ws["A1"] = "OBRA CORINTO – CARTA GANTT PROPUESTA – duraciones por revisar"
     ws["A1"].font = Font(bold=True, size=13)
     ws["A2"] = (f"Inicio PROVISIONAL {inicio:%d/%m/%Y}. Días hábiles de Chile. "
-                "Secuencia y duraciones propuestas por Claude, no salen de un documento de la obra.")
+                "Secuencia y duraciones propuestas por el equipo, no salen de un documento de la obra.")
     ws["A2"].font = Font(italic=True, color="C00000")
     cab = ["ID", "Ítem", "Partida", "Unidad", "Cantidad", "Inicio", "Fin", "Días hábiles", "Predecesoras"]
     lunes = [inicio - dt.timedelta(days=inicio.weekday())]

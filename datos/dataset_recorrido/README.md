@@ -1,6 +1,6 @@
 # Dataset del recorrido
 
-25 fotos de acopios de obra (`fotos/`), con conteo a mano de Fernando del 19/12/2026 (`conteo.xlsx`, una fila por
+25 fotos de acopios de obra (`fotos/`), con conteo a mano del 19/12/2026 (`conteo.xlsx`, una fila por
 material y foto; una foto sin materiales va con el material vacío). Sirve para medir el agente y, más adelante, para entrenar.
 
 - `etiquetas.json`: lo mismo que `conteo.xlsx`, en el formato que lee el script.
