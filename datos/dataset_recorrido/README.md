@@ -25,3 +25,22 @@ el agente los trata como soporte, no como material.
 **Conteo** (Qwen, solo cantidades visibles): sacos dentro de ±25% en 8 de 13 fotos; ladrillos en 2 de 6.
 El error típico es contar de más en pallets envueltos en film (dio 30, 48 y 48 donde había 8, 16 y 16),
 porque cuenta también las capas que no se ven.
+
+## Conteo por consenso (20/12/2026)
+
+Desde el PR siguiente, cuando la segunda opinión confirma un material, el agente lo cuenta tres veces por separado:
+lo que dijo Nova Pro al mirar la foto, un conteo razonado de Qwen (filas × capas) y una detección de Qwen con una caja
+por unidad. Python toma la mediana (`conteo_consenso`, función pura con tests). Si hay un solo conteo, o si el mayor supera
+en más de 1,5 veces al menor, la cantidad queda marcada como aproximada y el informe pide contar a mano.
+
+| | Sacos ±25% | Ladrillos ±25% |
+|---|---:|---:|
+| Un solo conteo (Qwen razonado) | 8 de 13 | 2 de 6 |
+| Consenso de tres | **11 de 13** | 2 de 8 |
+
+Cuando el agente no marca la cantidad como aproximada, acertó en 7 de 8 casos. Las pilas grandes de ladrillo siguen
+débiles y casi siempre quedan marcadas para contar a mano. Ojo: la regla se ajustó con estas mismas fotos, así que hay
+que confirmarla con fotos nuevas. Costo extra: unos US$ 0,001 por material contado.
+
+Se descartó Rekognition Custom Labels: hay que dibujar a mano cientos de recuadros para entrenarlo y tenerlo encendido
+cuesta unos US$ 4 por hora.

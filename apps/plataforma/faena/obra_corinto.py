@@ -132,6 +132,17 @@ def validar_observacion(o: dict) -> dict | None:
             "detalle": str(o.get("detalle") or "")[:120], "conteo": str(o.get("conteo") or "")[:120]}
 
 
+def conteo_consenso(estimaciones: dict) -> dict:
+    """Mediana de los conteos independientes (visión, conteo razonado, cajas). Ignora los vacíos y los ≤ 0.
+    Dudoso si hay un solo conteo, o si el mayor supera en más de 1,5 veces al menor (los modelos no coinciden)."""
+    v = sorted(int(x) for x in estimaciones.values() if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0)
+    if not v:
+        return {"cantidad": None, "dudoso": False}
+    n = len(v)
+    med = v[n // 2] if n % 2 else round((v[n // 2 - 1] + v[n // 2]) / 2)
+    return {"cantidad": med, "dudoso": n < 2 or v[-1] > 1.5 * v[0]}
+
+
 def consolidar(fotogramas: list[dict]) -> dict:
     """fotogramas: [{"indice", "segundo", "observaciones": [...], "verificaciones": {familia: {...}}}].
     Por familia se toma la MEJOR vista única (máximo de un solo fotograma): nunca se suman tomas, porque el mismo
@@ -153,7 +164,8 @@ def consolidar(fotogramas: list[dict]) -> dict:
             if o.get("detalle") and o["detalle"] not in r["detalles"]:
                 r["detalles"].append(o["detalle"])
             candidato = {"indice": f["indice"], "segundo": f.get("segundo"), "cantidad": cant,
-                         "confianza": conf, "evidencia": o["evidencia"]}
+                         "confianza": conf, "evidencia": o["evidencia"],
+                         "conteo_dudoso": bool(v and v.get("conteo_dudoso"))}
             m = r["mejor"]
             if m is None or (cant or 0, conf) > (m["cantidad"] or 0, m["confianza"]):
                 r["mejor"] = candidato
@@ -192,6 +204,8 @@ def informe(plan_obra: dict, consolidado: dict) -> dict:
                     fila["contado"] = mejor["cantidad"]
                     if mejor["cantidad"] is None:
                         fila["nota"] = "Se ve, pero no se pudo contar."
+                    elif mejor.get("conteo_dudoso"):
+                        fila["nota"] = "Cantidad aproximada: los conteos de la IA no coinciden; contar a mano."
                 if fam == "sacos":
                     fila["nota"] = (fila["nota"] + " " if fila["nota"] else "") + \
                         "La cámara ve sacos; confirmar en la etiqueta que sean de este material."

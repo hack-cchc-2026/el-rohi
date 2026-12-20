@@ -127,7 +127,9 @@ Claude en `docs/vision_etiquetas_prueba.json`, por validar con conteo humano.
 
 **Medición con conteo a mano (20/12/2026)**, 24 fotos de acopios de `datos/dataset_recorrido`: encontró los sacos en
 13 de 14 fotos y el ladrillo en 13 de 13, e inventó 1 material en total. El conteo de sacos quedó dentro de ±25% en 8 de 13
-fotos; falla en pallets envueltos en film, donde cuenta de más. Detalle en `datos/dataset_recorrido/README.md`.
+fotos; falla en pallets envueltos en film, donde cuenta de más. Con el **conteo por consenso** (tres conteos
+independientes, Python toma la mediana y marca para contar a mano cuando no coinciden) los sacos quedan dentro de ±25% en
+11 de 13 fotos. Detalle en `datos/dataset_recorrido/README.md`.
 
 Por eso el agente usa **Nova Pro para identificar** (no inventó nada y separó el fierro de los perfiles) y **Qwen3 VL para la
 segunda opinión ciega y el conteo** de lo confirmado (en el conteo enfocado dio 24 sacos en bodega y 6 en el patio).
