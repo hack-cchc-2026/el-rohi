@@ -56,7 +56,7 @@ enfierradura se reconoce como tal y ya no se confunde con perfiles o planchas.
 | Identificar materiales | Amazon Nova Pro | En la prueba de 4 modelos fue el único que no inventó nada |
 | Segunda opinión y conteo | Qwen3 VL 235B | Cuenta mejor las pilas |
 
-Se probaron también Nova 2 Lite y Gemma 3 27B (inventan más). Claude no está habilitado en la cuenta. Rekognition Custom
+Se probaron también Nova 2 Lite y Gemma 3 27B (inventan más, no son tan precisas). Claude no está habilitado en la cuenta. Rekognition Custom
 Labels se descartó: pide cientos de recuadros dibujados a mano y cuesta unos US$ 4 por hora encendido.
 
 ## 4. Cómo correrlo
